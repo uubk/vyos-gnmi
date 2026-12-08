@@ -1,0 +1,18 @@
+{
+ "data": {
+  "ShowStorage": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {
+     "filesystem": "/dev/vda3",
+     "size": 8160437862,
+     "used": 761266176,
+     "avail": 6979321856,
+     "use_percentage": "10"
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,634 @@
+{
+ "routes-oper": {
+  "family": [
+   {
+    "name": "inet",
+    "routes-total": 13,
+    "routes-total-fib": 12,
+    "summary": [
+     {
+      "type": "connected",
+      "rib": 3,
+      "fib": 3,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     },
+     {
+      "type": "ebgp",
+      "rib": 1,
+      "fib": 1,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     },
+     {
+      "type": "ibgp",
+      "rib": 0,
+      "fib": 0,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     },
+     {
+      "type": "local",
+      "rib": 3,
+      "fib": 3,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     },
+     {
+      "type": "static",
+      "rib": 6,
+      "fib": 5,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     }
+    ],
+    "route": [
+     {
+      "prefix": "0.0.0.0/0",
+      "entry": [
+       {
+        "protocol": "static",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 210,
+        "metric": 0,
+        "tag": 210,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "10.0.2.2",
+          "afi": "ipv4",
+          "interface-name": "eth0",
+          "active": true,
+          "fib": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.0.2.0/24",
+      "entry": [
+       {
+        "protocol": "connected",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "eth0",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.0.2.15/32",
+      "entry": [
+       {
+        "protocol": "local",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "eth0",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.0.0/24",
+      "entry": [
+       {
+        "protocol": "connected",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.0.1/32",
+      "entry": [
+       {
+        "protocol": "local",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.101.0/24",
+      "entry": [
+       {
+        "protocol": "connected",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "dum0",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.101.1/32",
+      "entry": [
+       {
+        "protocol": "local",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "dum0",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.102.0/24",
+      "entry": [
+       {
+        "protocol": "bgp",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 20,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "10.99.0.2",
+          "afi": "ipv4",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "weight": 1
+         }
+        ]
+       },
+       {
+        "protocol": "static",
+        "distance": 250,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "10.99.0.2",
+          "afi": "ipv4",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.201.0/24",
+      "entry": [
+       {
+        "protocol": "static",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 1,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "10.99.0.2",
+          "afi": "ipv4",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.202.0/24",
+      "entry": [
+       {
+        "protocol": "static",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 1,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "active": true,
+          "fib": true,
+          "blackhole": true,
+          "unreachable": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.203.0/24",
+      "entry": [
+       {
+        "protocol": "static",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 1,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "10.99.0.2",
+          "afi": "ipv4",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "weight": 1
+         },
+         {
+          "index": "1",
+          "ip": "10.99.0.4",
+          "afi": "ipv4",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.204.0/24",
+      "entry": [
+       {
+        "protocol": "static",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 1,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "10.99.102.1",
+          "afi": "ipv4",
+          "active": true,
+          "recursive": true,
+          "weight": 1
+         },
+         {
+          "index": "1",
+          "ip": "10.99.0.2",
+          "afi": "ipv4",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "resolver": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "inet6",
+    "routes-total": 9,
+    "routes-total-fib": 9,
+    "summary": [
+     {
+      "type": "connected",
+      "rib": 6,
+      "fib": 6,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     },
+     {
+      "type": "ebgp",
+      "rib": 1,
+      "fib": 1,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     },
+     {
+      "type": "ibgp",
+      "rib": 0,
+      "fib": 0,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     },
+     {
+      "type": "local",
+      "rib": 2,
+      "fib": 2,
+      "fib-off-loaded": 0,
+      "fib-trapped": 0
+     }
+    ],
+    "route": [
+     {
+      "prefix": "fd00:99::/64",
+      "entry": [
+       {
+        "protocol": "connected",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "fd00:99::1/128",
+      "entry": [
+       {
+        "protocol": "local",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "fd00:99:101::/64",
+      "entry": [
+       {
+        "protocol": "connected",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "dum0",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "fd00:99:101::1/128",
+      "entry": [
+       {
+        "protocol": "local",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "dum0",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "fd00:99:102::/64",
+      "entry": [
+       {
+        "protocol": "bgp",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 20,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "fe80::5054:ff:fe02:1",
+          "afi": "ipv6",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "fe80::/64",
+      "entry": [
+       {
+        "protocol": "connected",
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "dum0",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       },
+       {
+        "protocol": "connected-2",
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "eth1",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       },
+       {
+        "protocol": "connected-3",
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "eth0",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       },
+       {
+        "protocol": "connected-4",
+        "selected": true,
+        "dest-selected": true,
+        "installed": true,
+        "distance": 0,
+        "metric": 0,
+        "table": 254,
+        "vrf-name": "default",
+        "next-hop": [
+         {
+          "index": "0",
+          "interface-name": "lo",
+          "active": true,
+          "fib": true,
+          "directly-connected": true,
+          "weight": 1
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

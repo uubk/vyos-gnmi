@@ -1,0 +1,133 @@
+module vyos-system-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-system-oper";
+  prefix system-oper;
+
+  description "Build, hardware and load of a VyOS router, as it reports them.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container system-oper {
+    config false;
+    container version {
+      leaf version {
+        type string;
+      }
+      leaf flavor {
+        type string;
+      }
+      leaf built-by {
+        type string;
+      }
+      leaf built-on {
+        type string;
+      }
+      leaf build-uuid {
+        type string;
+      }
+      leaf build-git {
+        type string;
+      }
+      leaf build-branch {
+        type string;
+      }
+      leaf build-type {
+        type string;
+      }
+      leaf build-comment {
+        type string;
+      }
+      leaf release-train {
+        type string;
+      }
+      leaf architecture {
+        type string;
+      }
+      leaf system-arch {
+        type string;
+      }
+      leaf system-type {
+        type string;
+      }
+      leaf boot-via {
+        type string;
+      }
+      leaf hardware-vendor {
+        type string;
+      }
+      leaf hardware-model {
+        type string;
+      }
+      leaf hardware-serial {
+        type string;
+      }
+      leaf hardware-uuid {
+        type string;
+      }
+      leaf secure-boot {
+        type string;
+      }
+      leaf secure-boot-detail {
+        type string;
+      }
+    }
+    leaf boot-time {
+      description "When the router started, in seconds since the epoch, by the gateway's clock";
+      type uint64;
+    }
+    container load-average {
+      leaf one {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf five {
+        type decimal64 { fraction-digits 2; }
+      }
+      leaf fifteen {
+        type decimal64 { fraction-digits 2; }
+      }
+    }
+    container cpu {
+      leaf count {
+        type uint32;
+      }
+      leaf-list model {
+        type string;
+      }
+    }
+    container memory {
+      leaf total {
+        type uint64;
+      }
+      leaf free {
+        type uint64;
+      }
+      leaf used {
+        type uint64;
+      }
+      leaf buffers {
+        type uint64;
+      }
+      leaf cached {
+        type uint64;
+      }
+    }
+    container storage {
+      leaf filesystem {
+        type string;
+      }
+      leaf size {
+        type uint64;
+      }
+      leaf used {
+        type uint64;
+      }
+      leaf avail {
+        type uint64;
+      }
+      leaf use-percentage {
+        type uint32;
+      }
+    }
+  }
+}

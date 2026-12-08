@@ -1,0 +1,47 @@
+{
+ "system-oper": {
+  "version": {
+   "version": "2026.11.26-0016-rolling",
+   "flavor": "generic",
+   "built-by": "autobuild@vyos.net",
+   "built-on": "Thu 26 Nov 2026 00:16 UTC",
+   "build-uuid": "301f02c1-22ea-41b7-aba7-0615021f4af6",
+   "build-type": "development",
+   "release-train": "rolling",
+   "architecture": "amd64",
+   "system-arch": "x86_64",
+   "system-type": "KVM guest",
+   "boot-via": "installed image",
+   "hardware-vendor": "QEMU",
+   "hardware-model": "Standard PC (i440FX + PIIX, 1996)",
+   "hardware-uuid": "00000000-0000-4000-8000-000000000001",
+   "secure-boot": "n/a (BIOS)"
+  },
+  "boot-time": 1795899575,
+  "load-average": {
+   "one": 0,
+   "five": 0.01,
+   "fifteen": 0
+  },
+  "cpu": {
+   "count": 2,
+   "model": [
+    "AMD Ryzen 9 7950X3D 16-Core Processor"
+   ]
+  },
+  "memory": {
+   "total": 2077261824,
+   "free": 1378881536,
+   "used": 698380288,
+   "buffers": 7155712,
+   "cached": 568029184
+  },
+  "storage": {
+   "filesystem": "/dev/vda3",
+   "size": 8160437862,
+   "used": 761266176,
+   "avail": 6979321856,
+   "use-percentage": 10
+  }
+ }
+}

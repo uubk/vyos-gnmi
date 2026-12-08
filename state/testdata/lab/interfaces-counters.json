@@ -1,0 +1,46 @@
+{
+ "data": {
+  "ShowCountersInterfaces": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "ifname": "eth0",
+      "rx_packets": 321,
+      "rx_bytes": 42324,
+      "tx_packets": 219,
+      "tx_bytes": 80791,
+      "rx_dropped": 0,
+      "tx_dropped": 0,
+      "rx_over_errors": 0,
+      "tx_carrier_errors": 0
+     },
+     {
+      "ifname": "eth1",
+      "rx_packets": 63,
+      "rx_bytes": 11548,
+      "tx_packets": 49,
+      "tx_bytes": 6836,
+      "rx_dropped": 0,
+      "tx_dropped": 0,
+      "rx_over_errors": 0,
+      "tx_carrier_errors": 0
+     },
+     {
+      "ifname": "lo",
+      "rx_packets": 84,
+      "rx_bytes": 6348,
+      "tx_packets": 84,
+      "tx_bytes": 6348,
+      "rx_dropped": 0,
+      "tx_dropped": 0,
+      "rx_over_errors": 0,
+      "tx_carrier_errors": 0
+     }
+    ]
+   }
+  }
+ }
+}

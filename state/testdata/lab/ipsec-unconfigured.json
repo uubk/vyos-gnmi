@@ -1,0 +1,16 @@
+{
+ "data": {
+  "ShowSaIpsec": {
+   "success": false,
+   "errors": [
+    "op_mode_error"
+   ],
+   "op_mode_error": {
+    "name": "UnconfiguredSubsystem",
+    "message": "IPsec not initialized",
+    "vyos_code": 2000
+   },
+   "data": null
+  }
+ }
+}

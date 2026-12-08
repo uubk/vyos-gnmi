@@ -1,0 +1,112 @@
+module vyos-dhcp-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-dhcp-oper";
+  prefix dhcp-oper;
+
+  description "DHCP server of the default VRF of a VyOS router, as it reports it.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container dhcp-oper {
+    config false;
+    list family {
+      key "name";
+      description "Address families with a DHCP server: inet, inet6";
+      leaf name {
+        type string;
+      }
+      leaf leases-omitted {
+        description "Set when the router lists its leases neither as data nor as text; the lease list is then absent";
+        type boolean;
+      }
+      list pool {
+        key "name";
+        description "Pools, which the configuration calls shared networks";
+        leaf name {
+          type string;
+        }
+        leaf size {
+          type uint64;
+        }
+        leaf leases {
+          type uint64;
+        }
+        leaf available {
+          type uint64;
+        }
+        leaf use-percentage {
+          type uint32;
+        }
+      }
+      list lease {
+        key "ip";
+        description "Leases by their address; a delegated prefix by the prefix";
+        leaf ip {
+          type string;
+        }
+        leaf state {
+          type string;
+        }
+        leaf pool {
+          type string;
+        }
+        leaf domain {
+          type string;
+        }
+        leaf origin {
+          type string;
+        }
+        leaf hostname {
+          type string;
+        }
+        leaf mac {
+          type string;
+        }
+        leaf duid {
+          type string;
+        }
+        leaf type {
+          type string;
+        }
+        leaf start {
+          type uint64;
+        }
+        leaf end {
+          type uint64;
+        }
+        leaf last-communication {
+          type uint64;
+        }
+      }
+      list static-mapping {
+        key "name";
+        description "Static mappings by their name; a further one of the name in another subnet has -2, -3 and so on appended";
+        leaf name {
+          type string;
+        }
+        leaf pool {
+          type string;
+        }
+        leaf subnet {
+          type string;
+        }
+        leaf ip {
+          type string;
+        }
+        leaf mac {
+          type string;
+        }
+        leaf duid {
+          type string;
+        }
+        leaf-list ip-addresses {
+          type string;
+        }
+        leaf-list prefixes {
+          type string;
+        }
+      }
+    }
+  }
+}

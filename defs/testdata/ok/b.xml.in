@@ -1,0 +1,78 @@
+<?xml version="1.0"?>
+<interfaceDefinition>
+  <node name="interfaces">
+    <children>
+      <tagNode name="ethernet">
+        <children>
+          <leafNode name="duplex">
+            <properties>
+              <help>Duplex</help>
+              <constraint>
+                <regex>(auto|half|full)</regex>
+              </constraint>
+            </properties>
+            <defaultValue>auto</defaultValue>
+          </leafNode>
+          <leafNode name="mtu">
+            <defaultValue>9000</defaultValue>
+          </leafNode>
+        </children>
+      </tagNode>
+    </children>
+  </node>
+  <node name="protocols">
+    <children>
+      <node name="eigrp">
+        <children>
+          <leafNode name="x"><properties><help>x</help></properties></leafNode>
+        </children>
+      </node>
+      <node name="static">
+        <children>
+          <tagNode name="table">
+            <properties><help>Table</help></properties>
+            <children>
+              <leafNode name="name"><properties><help>Name</help></properties></leafNode>
+            </children>
+          </tagNode>
+        </children>
+      </node>
+    </children>
+  </node>
+  <node name="vrf">
+    <children>
+      <tagNode name="name">
+        <children>
+          <node name="protocols">
+            <children>
+              <node name="eigrp">
+                <children>
+                  <leafNode name="x"><properties><help>x</help></properties></leafNode>
+                </children>
+              </node>
+              <node name="bgp"/>
+            </children>
+          </node>
+        </children>
+      </tagNode>
+    </children>
+  </node>
+  <node name="vpn">
+    <children>
+      <node name="ipsec">
+        <children>
+          <node name="remote-access">
+            <children>
+              <node name="radius">
+                <children>
+                  <leafNode name="source-address"><properties><help>x</help></properties></leafNode>
+                  <leafNode name="nas-identifier"><properties><help>x</help></properties></leafNode>
+                </children>
+              </node>
+            </children>
+          </node>
+        </children>
+      </node>
+    </children>
+  </node>
+</interfaceDefinition>

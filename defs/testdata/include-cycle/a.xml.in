@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<interfaceDefinition>
+<node name="top"><children>
+#include <include/loop.xml.i>
+</children></node>
+</interfaceDefinition>

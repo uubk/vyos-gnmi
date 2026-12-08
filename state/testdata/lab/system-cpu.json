@@ -1,0 +1,17 @@
+{
+ "data": {
+  "ShowSummaryCpu": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {
+     "count": 2,
+     "models": [
+      "AMD Ryzen 9 7950X3D 16-Core Processor"
+     ]
+    }
+   }
+  }
+ }
+}

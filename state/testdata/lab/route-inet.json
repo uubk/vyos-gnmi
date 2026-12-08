@@ -1,0 +1,464 @@
+{
+ "data": {
+  "ShowRoute": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "protocol": "static",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 210,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 12,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "01:27:33",
+      "prefix": "0.0.0.0/0",
+      "prefix_len": 0,
+      "tag": 210,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 73,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 12,
+      "received_nexthop_group_id": 12,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "ip": "10.0.2.2",
+        "afi": "ipv4",
+        "interface_index": 2,
+        "interface_name": "eth0",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "connected",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 0,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 10,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "01:27:33",
+      "prefix": "10.0.2.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 8,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 10,
+      "received_nexthop_group_id": 10,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "directly_connected": true,
+        "interface_index": 2,
+        "interface_name": "eth0",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "local",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 0,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 10,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "01:27:33",
+      "prefix": "10.0.2.15/32",
+      "prefix_len": 32,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 8,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 10,
+      "received_nexthop_group_id": 10,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "directly_connected": true,
+        "interface_index": 2,
+        "interface_name": "eth0",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "connected",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 0,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 43,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:50:22",
+      "prefix": "10.99.0.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 8,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 43,
+      "received_nexthop_group_id": 43,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "directly_connected": true,
+        "interface_index": 3,
+        "interface_name": "eth1",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "local",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 0,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 43,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:50:22",
+      "prefix": "10.99.0.1/32",
+      "prefix_len": 32,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 8,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 43,
+      "received_nexthop_group_id": 43,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "directly_connected": true,
+        "interface_index": 3,
+        "interface_name": "eth1",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "connected",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 0,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 49,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:00:20",
+      "prefix": "10.99.101.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 8,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 49,
+      "received_nexthop_group_id": 49,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "directly_connected": true,
+        "interface_index": 12,
+        "interface_name": "dum0",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "local",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 0,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 49,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:00:20",
+      "prefix": "10.99.101.1/32",
+      "prefix_len": 32,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 8,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 49,
+      "received_nexthop_group_id": 49,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "directly_connected": true,
+        "interface_index": 12,
+        "interface_name": "dum0",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "bgp",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 20,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 59,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:00:16",
+      "prefix": "10.99.102.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 8,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 59,
+      "received_nexthop_group_id": 59,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "ip": "10.99.0.2",
+        "afi": "ipv4",
+        "interface_index": 3,
+        "interface_name": "eth1",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "static",
+      "distance": 250,
+      "metric": 0,
+      "nexthop_group_id": 59,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:00:18",
+      "prefix": "10.99.102.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 0,
+      "internal_flags": 65,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 59,
+      "received_nexthop_group_id": 59,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "ip": "10.99.0.2",
+        "afi": "ipv4",
+        "interface_index": 3,
+        "interface_name": "eth1",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "static",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 1,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 59,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:00:18",
+      "prefix": "10.99.201.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 73,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 59,
+      "received_nexthop_group_id": 59,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "ip": "10.99.0.2",
+        "afi": "ipv4",
+        "interface_index": 3,
+        "interface_name": "eth1",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "static",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 1,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 57,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:00:19",
+      "prefix": "10.99.202.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 73,
+      "internal_next_hop_num": 1,
+      "internal_next_hop_active_num": 1,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 57,
+      "received_nexthop_group_id": 57,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "unreachable": true,
+        "blackhole": true,
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "static",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 1,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 58,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:00:18",
+      "prefix": "10.99.203.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 73,
+      "internal_next_hop_num": 2,
+      "internal_next_hop_active_num": 2,
+      "internal_next_hop_fib_installed_num": 2,
+      "installed_nexthop_group_id": 58,
+      "received_nexthop_group_id": 58,
+      "nexthops": [
+       {
+        "flags": 3,
+        "fib": true,
+        "ip": "10.99.0.2",
+        "afi": "ipv4",
+        "interface_index": 3,
+        "interface_name": "eth1",
+        "active": true,
+        "weight": 1
+       },
+       {
+        "flags": 3,
+        "fib": true,
+        "ip": "10.99.0.4",
+        "afi": "ipv4",
+        "interface_index": 3,
+        "interface_name": "eth1",
+        "active": true,
+        "weight": 1
+       }
+      ]
+     },
+     {
+      "protocol": "static",
+      "selected": true,
+      "dest_selected": true,
+      "distance": 1,
+      "metric": 0,
+      "installed": true,
+      "nexthop_group_id": 63,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "uptime": "00:00:16",
+      "prefix": "10.99.204.0/24",
+      "prefix_len": 24,
+      "table": 254,
+      "internal_status": 16,
+      "internal_flags": 73,
+      "internal_next_hop_num": 2,
+      "internal_next_hop_active_num": 2,
+      "internal_next_hop_fib_installed_num": 1,
+      "installed_nexthop_group_id": 59,
+      "received_nexthop_group_id": 63,
+      "nexthops": [
+       {
+        "flags": 5,
+        "ip": "10.99.102.1",
+        "afi": "ipv4",
+        "active": true,
+        "recursive": true,
+        "weight": 1
+       },
+       {
+        "flags": 3,
+        "fib": true,
+        "ip": "10.99.0.2",
+        "afi": "ipv4",
+        "interface_index": 3,
+        "interface_name": "eth1",
+        "resolver": true,
+        "active": true,
+        "weight": 1
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

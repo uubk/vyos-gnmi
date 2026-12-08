@@ -1,0 +1,50 @@
+{
+ "data": {
+  "ShowSummaryInterfaces": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "ifname": "eth0",
+      "oper_state": "up",
+      "admin_state": "up",
+      "addr": [
+       "10.0.2.15/24"
+      ],
+      "description": "",
+      "mtu": 1500,
+      "mac": "52:54:00:01:00:00",
+      "vrf": null
+     },
+     {
+      "ifname": "eth1",
+      "oper_state": "up",
+      "admin_state": "up",
+      "addr": [
+       "10.99.0.1/24"
+      ],
+      "description": "",
+      "mtu": 1500,
+      "mac": "52:54:00:01:00:01",
+      "vrf": null
+     },
+     {
+      "ifname": "lo",
+      "oper_state": "unknown",
+      "admin_state": "up",
+      "addr": [
+       "127.0.0.1/8",
+       "::1/128"
+      ],
+      "description": "",
+      "mtu": 65536,
+      "mac": "00:00:00:00:00:00",
+      "vrf": null
+     }
+    ]
+   }
+  }
+ }
+}

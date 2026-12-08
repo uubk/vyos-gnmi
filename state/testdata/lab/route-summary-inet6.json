@@ -1,0 +1,45 @@
+{
+ "data": {
+  "ShowSummaryRoute": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {
+     "routes": [
+      {
+       "fib": 6,
+       "rib": 6,
+       "fib_off_loaded": 0,
+       "fib_trapped": 0,
+       "type": "connected"
+      },
+      {
+       "fib": 2,
+       "rib": 2,
+       "fib_off_loaded": 0,
+       "fib_trapped": 0,
+       "type": "local"
+      },
+      {
+       "fib": 1,
+       "rib": 1,
+       "fib_off_loaded": 0,
+       "fib_trapped": 0,
+       "type": "ebgp"
+      },
+      {
+       "fib": 0,
+       "rib": 0,
+       "fib_off_loaded": 0,
+       "fib_trapped": 0,
+       "type": "ibgp"
+      }
+     ],
+     "routes_total": 9,
+     "routes_total_fib": 9
+    }
+   }
+  }
+ }
+}

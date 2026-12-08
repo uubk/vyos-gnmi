@@ -1,0 +1,167 @@
+{
+ "data": {
+  "ShowNeighborsLldp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {
+     "lldp": {
+      "interface": [
+       {
+        "eth1": {
+         "via": "LLDP",
+         "rid": "1",
+         "age": "0 day, 00:02:04",
+         "chassis": {
+          "lab1": {
+           "id": {
+            "type": "mac",
+            "value": "52:54:00:01:00:00"
+           },
+           "descr": "VyOS 2026.11.26-0016-rolling",
+           "mgmt_ip": [
+            "10.0.2.15",
+            "fe80::200:ff:fe00:0"
+           ],
+           "mgmt_iface": [
+            "2",
+            "1"
+           ],
+           "capability": [
+            {
+             "type": "Bridge",
+             "enabled": false
+            },
+            {
+             "type": "Router",
+             "enabled": true
+            },
+            {
+             "type": "Wlan",
+             "enabled": false
+            },
+            {
+             "type": "Station",
+             "enabled": false
+            }
+           ]
+          }
+         },
+         "port": {
+          "id": {
+           "type": "mac",
+           "value": "52:54:00:01:00:01"
+          },
+          "descr": "eth1",
+          "ttl": "120"
+         }
+        }
+       },
+       {
+        "eth1": {
+         "via": "LLDP",
+         "rid": "2",
+         "age": "0 day, 00:02:04",
+         "chassis": {
+          "lab3": {
+           "id": {
+            "type": "mac",
+            "value": "52:54:00:03:00:00"
+           },
+           "descr": "VyOS 2026.11.26-0016-rolling",
+           "mgmt_ip": [
+            "10.0.2.15",
+            "fe80::200:ff:fe00:0"
+           ],
+           "mgmt_iface": [
+            "2",
+            "1"
+           ],
+           "capability": [
+            {
+             "type": "Bridge",
+             "enabled": false
+            },
+            {
+             "type": "Router",
+             "enabled": true
+            },
+            {
+             "type": "Wlan",
+             "enabled": false
+            },
+            {
+             "type": "Station",
+             "enabled": false
+            }
+           ]
+          }
+         },
+         "port": {
+          "id": {
+           "type": "mac",
+           "value": "52:54:00:03:00:01"
+          },
+          "descr": "eth1",
+          "ttl": "120"
+         }
+        }
+       },
+       {
+        "eth1": {
+         "via": "LLDP",
+         "rid": "3",
+         "age": "0 day, 00:02:04",
+         "chassis": {
+          "lab2": {
+           "id": {
+            "type": "mac",
+            "value": "52:54:00:02:00:00"
+           },
+           "descr": "VyOS 2026.11.26-0016-rolling",
+           "mgmt_ip": [
+            "10.0.2.15",
+            "fe80::200:ff:fe00:0"
+           ],
+           "mgmt_iface": [
+            "2",
+            "1"
+           ],
+           "capability": [
+            {
+             "type": "Bridge",
+             "enabled": false
+            },
+            {
+             "type": "Router",
+             "enabled": true
+            },
+            {
+             "type": "Wlan",
+             "enabled": false
+            },
+            {
+             "type": "Station",
+             "enabled": false
+            }
+           ]
+          }
+         },
+         "port": {
+          "id": {
+           "type": "mac",
+           "value": "52:54:00:02:00:01"
+          },
+          "descr": "eth1",
+          "ttl": "120"
+         }
+        }
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

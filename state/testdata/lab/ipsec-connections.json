@@ -1,0 +1,175 @@
+{
+ "data": {
+  "ShowConnectionsIpsec": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "ike_connection_name": "DEAD",
+      "ike_connection_state": "down",
+      "ike_remote_address": [
+       "10.99.0.9"
+      ],
+      "ike_proposal": {},
+      "local_id": "10.99.0.1",
+      "remote_id": "10.99.0.9",
+      "version": "IKEv2",
+      "ppk": "none/no",
+      "children": [
+       {
+        "name": "DEAD-tunnel-1",
+        "state": "down",
+        "local_ts": [
+         "10.99.121.0/24"
+        ],
+        "remote_ts": [
+         "10.99.122.0/24"
+        ],
+        "dpd_action": "start",
+        "close_action": "none",
+        "sa": {},
+        "esp_proposal": {}
+       }
+      ]
+     },
+     {
+      "ike_connection_name": "LAB2",
+      "ike_connection_state": "up",
+      "ike_remote_address": [
+       "10.99.0.2"
+      ],
+      "ike_proposal": {
+       "cipher": "AES",
+       "mode": "CBC",
+       "key_size": "256",
+       "hash": "HMAC_SHA2_256_128",
+       "dh": "MODP_2048"
+      },
+      "local_id": "10.99.0.1",
+      "remote_id": "10.99.0.2",
+      "version": "IKEv2",
+      "ppk": "none/no",
+      "children": [
+       {
+        "name": "LAB2-tunnel-1",
+        "state": "up",
+        "local_ts": [
+         "10.99.111.0/24"
+        ],
+        "remote_ts": [
+         "10.99.112.0/24"
+        ],
+        "dpd_action": "start",
+        "close_action": "none",
+        "sa": {
+         "name": "LAB2-tunnel-1",
+         "uniqueid": "5",
+         "reqid": "1",
+         "state": "INSTALLED",
+         "mode": "TUNNEL",
+         "protocol": "ESP",
+         "spi_in": "c989c712",
+         "spi_out": "cd0b63a9",
+         "encr_alg": "AES_CBC",
+         "encr_keysize": "256",
+         "integ_alg": "HMAC_SHA2_256_128",
+         "bytes_in": "252",
+         "packets_in": "3",
+         "use_in": "2",
+         "bytes_out": "252",
+         "packets_out": "3",
+         "use_out": "2",
+         "rekey_time": "2969",
+         "life_time": "3568",
+         "install_time": "32",
+         "local_ts": [
+          "10.99.111.0/24"
+         ],
+         "remote_ts": [
+          "10.99.112.0/24"
+         ]
+        },
+        "esp_proposal": {
+         "cipher": "AES",
+         "mode": "CBC",
+         "key_size": "256",
+         "hash": "HMAC_SHA2_256_128",
+         "dh": null
+        }
+       }
+      ]
+     },
+     {
+      "ike_connection_name": "ra-RA",
+      "ike_connection_state": "up",
+      "ike_remote_address": [
+       "%any"
+      ],
+      "ike_proposal": {
+       "cipher": "AES",
+       "mode": "CBC",
+       "key_size": "256",
+       "hash": "HMAC_SHA2_256_128",
+       "dh": "MODP_2048"
+      },
+      "local_id": "lab1.ra.lab",
+      "remote_id": null,
+      "version": "IKEv2",
+      "ppk": "none/no",
+      "children": [
+       {
+        "name": "RA-client",
+        "state": "up",
+        "local_ts": [
+         "10.99.131.0/24"
+        ],
+        "remote_ts": [
+         "dynamic"
+        ],
+        "dpd_action": "none",
+        "close_action": "none",
+        "sa": {
+         "name": "RA-client",
+         "uniqueid": "6",
+         "reqid": "2",
+         "state": "INSTALLED",
+         "mode": "TUNNEL",
+         "protocol": "ESP",
+         "spi_in": "cb49bae8",
+         "spi_out": "cfe32c83",
+         "encr_alg": "AES_CBC",
+         "encr_keysize": "256",
+         "integ_alg": "HMAC_SHA2_256_128",
+         "bytes_in": "168",
+         "packets_in": "2",
+         "use_in": "1",
+         "bytes_out": "168",
+         "packets_out": "2",
+         "use_out": "1",
+         "rekey_time": "2917",
+         "life_time": "3569",
+         "install_time": "31",
+         "local_ts": [
+          "10.99.131.0/24"
+         ],
+         "remote_ts": [
+          "10.99.130.1/32"
+         ]
+        },
+        "esp_proposal": {
+         "cipher": "AES",
+         "mode": "CBC",
+         "key_size": "256",
+         "hash": "HMAC_SHA2_256_128",
+         "dh": null
+        }
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

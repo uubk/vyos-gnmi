@@ -1,0 +1,51 @@
+module vyos-gnmi-gateway-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-gnmi-gateway-oper";
+  prefix gateway-oper;
+
+  import ietf-yang-types { prefix yang; }
+
+  description "How a gNMI gateway stands with the routers it serves.";
+
+  revision 2026-12-07;
+  extension secret { description "A sensitive value."; }
+
+  container gateway-oper {
+    config false;
+    list target {
+      key "name";
+      description "The routers the gateway serves, by the name a request names its target by";
+      leaf name {
+        type string;
+      }
+      leaf reachable {
+        description "Whether the last read or poll of the device succeeded";
+        type boolean;
+      }
+      leaf since {
+        description "When reachability last changed; absent before the first read ends";
+        type yang:date-and-time;
+      }
+      leaf error {
+        description "Why the last read failed, while reads fail";
+        type string;
+      }
+      leaf software-version {
+        description "The build the router reported last";
+        type string;
+      }
+      leaf config-time {
+        description "When the configuration served was read; absent while none is served";
+        type yang:date-and-time;
+      }
+      leaf read-failures {
+        description "Periodic reads of the configuration that failed";
+        type uint64;
+      }
+      leaf pending-until {
+        description "When the router has reverted an unconfirmed change for sure, in seconds since the epoch; absent without one";
+        type uint64;
+      }
+    }
+  }
+}

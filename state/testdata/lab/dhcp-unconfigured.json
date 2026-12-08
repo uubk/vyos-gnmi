@@ -1,0 +1,16 @@
+{
+ "data": {
+  "ShowServerPoolStatisticsDhcp": {
+   "success": false,
+   "errors": [
+    "op_mode_error"
+   ],
+   "op_mode_error": {
+    "name": "UnconfiguredSubsystem",
+    "message": "DHCP server is not configured",
+    "vyos_code": 2000
+   },
+   "data": null
+  }
+ }
+}

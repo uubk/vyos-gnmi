@@ -1,0 +1,204 @@
+module vyos-bgp-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-bgp-oper";
+  prefix bgp-oper;
+
+  import ietf-yang-types { prefix yang; }
+
+  description "BGP of the default VRF of a VyOS router, as it reports it.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container bgp-oper {
+    config false;
+    list family {
+      key "name";
+      description "Address families, like ipv4_unicast";
+      leaf name {
+        type string;
+      }
+      leaf router-id {
+        type string;
+      }
+      leaf vrf-name {
+        type string;
+      }
+      leaf as {
+        type uint32;
+      }
+      leaf rib-count {
+        type uint32;
+      }
+      leaf peer-count {
+        type uint32;
+      }
+      leaf failed-peers {
+        type uint32;
+      }
+      leaf displayed-peers {
+        type uint32;
+      }
+      leaf total-peers {
+        type uint32;
+      }
+      leaf dynamic-peers {
+        type uint32;
+      }
+    }
+    list neighbor {
+      key "address";
+      description "Neighbours by their address; an unnumbered one by its interface";
+      leaf address {
+        type string;
+      }
+      leaf neighbor-addr {
+        type string;
+      }
+      leaf hostname {
+        type string;
+      }
+      leaf bgp-state {
+        type string;
+      }
+      leaf local-role {
+        type string;
+      }
+      leaf remote-role {
+        type string;
+      }
+      leaf remote-router-id {
+        type string;
+      }
+      leaf local-router-id {
+        type string;
+      }
+      leaf software-version {
+        type string;
+      }
+      leaf last-reset-due-to {
+        type string;
+      }
+      leaf bgp-connection {
+        type string;
+      }
+      leaf host-local {
+        type string;
+      }
+      leaf host-foreign {
+        type string;
+      }
+      leaf nexthop {
+        type string;
+      }
+      leaf nexthop-global {
+        type string;
+      }
+      leaf nexthop-local {
+        type string;
+      }
+      leaf nbr-external-link {
+        type boolean;
+      }
+      leaf remote-as {
+        type uint32;
+      }
+      leaf local-as {
+        type uint32;
+      }
+      leaf bgp-version {
+        type uint32;
+      }
+      leaf bgp-timer-up-established-epoch {
+        type uint32;
+      }
+      leaf bgp-timer-hold-time-msecs {
+        type uint32;
+      }
+      leaf bgp-timer-keep-alive-interval-msecs {
+        type uint32;
+      }
+      leaf connections-established {
+        type uint32;
+      }
+      leaf connections-dropped {
+        type uint32;
+      }
+      leaf last-reset-code {
+        type uint32;
+      }
+      leaf port-local {
+        type uint32;
+      }
+      leaf port-foreign {
+        type uint32;
+      }
+      leaf external-bgp-nbr-max-hops-away {
+        type uint32;
+      }
+      container message-stats {
+        leaf depth-inq {
+          type uint32;
+        }
+        leaf depth-outq {
+          type uint32;
+        }
+        leaf opens-sent {
+          type yang:counter64;
+        }
+        leaf opens-recv {
+          type yang:counter64;
+        }
+        leaf notifications-sent {
+          type yang:counter64;
+        }
+        leaf notifications-recv {
+          type yang:counter64;
+        }
+        leaf updates-sent {
+          type yang:counter64;
+        }
+        leaf updates-recv {
+          type yang:counter64;
+        }
+        leaf keepalives-sent {
+          type yang:counter64;
+        }
+        leaf keepalives-recv {
+          type yang:counter64;
+        }
+        leaf route-refresh-sent {
+          type yang:counter64;
+        }
+        leaf route-refresh-recv {
+          type yang:counter64;
+        }
+        leaf capability-sent {
+          type yang:counter64;
+        }
+        leaf capability-recv {
+          type yang:counter64;
+        }
+        leaf total-sent {
+          type yang:counter64;
+        }
+        leaf total-recv {
+          type yang:counter64;
+        }
+      }
+      list family {
+        key "name";
+        description "Address families of the neighbour";
+        leaf name {
+          type string;
+        }
+        leaf accepted-prefix-counter {
+          type uint32;
+        }
+        leaf sent-prefix-counter {
+          type uint32;
+        }
+      }
+    }
+  }
+}

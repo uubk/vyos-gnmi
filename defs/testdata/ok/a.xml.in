@@ -1,0 +1,49 @@
+<?xml version="1.0"?>
+<interfaceDefinition>
+  <syntaxVersion component="interfaces" version="1"/>
+  <node name="interfaces">
+    <properties>
+      <help>Network interfaces</help>
+    </properties>
+    <children>
+      <tagNode name="ethernet" owner="${vyos_conf_scripts_dir}/interfaces_ethernet.py">
+        <properties>
+          <help>Ethernet
+             interface</help>
+          <constraint>
+            <regex>eth[0-9]+</regex>
+          </constraint>
+        </properties>
+        <children>
+          <leafNode name="mtu">
+            <properties>
+              <help>MTU</help>
+              <constraint>
+                <validator name="numeric" argument="--range 68-16000"/>
+              </constraint>
+            </properties>
+            <defaultValue>1500</defaultValue>
+          </leafNode>
+          <leafNode name="address">
+            <properties>
+              <help>IP address</help>
+              <multi/>
+            </properties>
+          </leafNode>
+          <leafNode name="disable">
+            <properties>
+              <help>Disable</help>
+              <valueless/>
+            </properties>
+          </leafNode>
+          <leafNode name="6rd-prefix">
+            <properties>
+              <help>6rd prefix</help>
+            </properties>
+          </leafNode>
+          #include <include/desc*.xml.i>
+        </children>
+      </tagNode>
+    </children>
+  </node>
+</interfaceDefinition>

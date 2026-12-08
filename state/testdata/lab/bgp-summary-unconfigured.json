@@ -1,0 +1,12 @@
+{
+ "data": {
+  "ShowSummaryBgp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {}
+   }
+  }
+ }
+}

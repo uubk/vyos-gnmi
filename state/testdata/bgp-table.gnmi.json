@@ -1,0 +1,147 @@
+{
+ "bgp-table-oper": {
+  "family": [
+   {
+    "name": "ipv4_unicast",
+    "prefixes-total": 2,
+    "prefix": [
+     {
+      "prefix": "10.99.101.0/24",
+      "path": [
+       {
+        "peer": "(unspec)",
+        "valid": true,
+        "bestpath": true,
+        "selection-reason": "First path received",
+        "path-from": "external",
+        "origin": "IGP",
+        "metric": 0,
+        "weight": 32768,
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "0.0.0.0",
+          "hostname": "lab1",
+          "afi": "ipv4",
+          "used": true
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "10.99.102.0/24",
+      "path": [
+       {
+        "peer": "10.99.0.2",
+        "valid": true,
+        "multipath": true,
+        "path-from": "external",
+        "origin": "IGP",
+        "as-path": "65002",
+        "metric": 0,
+        "weight": 0,
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "10.99.0.2",
+          "hostname": "lab2",
+          "afi": "ipv4",
+          "used": true
+         }
+        ]
+       },
+       {
+        "peer": "fd00:99::2",
+        "valid": true,
+        "bestpath": true,
+        "multipath": true,
+        "selection-reason": "Older Path",
+        "path-from": "external",
+        "origin": "IGP",
+        "as-path": "65002",
+        "metric": 0,
+        "weight": 0,
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "10.99.0.2",
+          "hostname": "lab2",
+          "afi": "ipv4",
+          "used": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "ipv6_unicast",
+    "prefixes-total": 2,
+    "prefix": [
+     {
+      "prefix": "fd00:99:101::/64",
+      "path": [
+       {
+        "peer": "(unspec)",
+        "valid": true,
+        "bestpath": true,
+        "selection-reason": "First path received",
+        "path-from": "external",
+        "origin": "IGP",
+        "metric": 0,
+        "weight": 32768,
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "::",
+          "hostname": "lab1",
+          "afi": "ipv6",
+          "scope": "global",
+          "used": true,
+          "link-local-only": false
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "prefix": "fd00:99:102::/64",
+      "path": [
+       {
+        "peer": "fd00:99::2",
+        "valid": true,
+        "bestpath": true,
+        "selection-reason": "First path received",
+        "path-from": "external",
+        "origin": "IGP",
+        "as-path": "65002",
+        "metric": 0,
+        "weight": 0,
+        "next-hop": [
+         {
+          "index": "0",
+          "ip": "fd00:99::2",
+          "hostname": "lab2",
+          "afi": "ipv6",
+          "scope": "global",
+          "link-local-only": false
+         },
+         {
+          "index": "1",
+          "ip": "fe80::5054:ff:fe02:1",
+          "hostname": "lab2",
+          "afi": "ipv6",
+          "scope": "link-local",
+          "used": true
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

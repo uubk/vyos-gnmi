@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<interfaceDefinition>
+<node name="top"><children>
+<leafNode name="6x"><properties><help>x</help></properties></leafNode><leafNode name="_6x"><properties><help>x</help></properties></leafNode>
+</children></node>
+</interfaceDefinition>

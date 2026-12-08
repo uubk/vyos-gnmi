@@ -1,0 +1,43 @@
+module vyos-test-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-test-oper";
+  prefix test-oper;
+
+  import ietf-yang-types { prefix yang; }
+
+  description "Test state.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container test-oper {
+    config false;
+    list item {
+      key "name";
+      description "items";
+      leaf name {
+        type string;
+      }
+      leaf-list address {
+        type string;
+      }
+      container counters {
+        leaf rx-bytes {
+          type yang:counter64;
+        }
+      }
+      leaf mtu {
+        type uint32;
+      }
+      leaf up {
+        type boolean;
+      }
+      leaf size {
+        type uint64;
+      }
+      leaf load {
+        type decimal64 { fraction-digits 2; }
+      }
+    }
+  }
+}

@@ -1,0 +1,79 @@
+module vyos {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos";
+  prefix vyos;
+
+  import ietf-inet-types { prefix inet; }
+  import ietf-yang-types { prefix yang; }
+
+  description "Configuration of VyOS 2026.11.26-0016-rolling, shaped like its configuration tree.";
+
+  revision 2026-11-26 {
+    description "VyOS 2026.11.26-0016-rolling, vyos-1x abc.";
+  }
+  extension vyos-name {
+    argument name;
+    description "The name of the node in the VyOS configuration, where it is no YANG identifier.";
+  }
+  extension secret { description "A sensitive value."; }
+
+  container vyos {
+    leaf _6to4 {
+      vyos:vyos-name "6to4";
+      description "a \"flag\"\nwith two lines";
+      type empty;
+    }
+    list eth {
+      key "name";
+      description "interfaces";
+      leaf name {
+        type string;
+      }
+      leaf-list address {
+        type inet:ip-prefix;
+        ordered-by user;
+      }
+      leaf bytes {
+        type yang:counter64;
+      }
+      leaf duplex {
+        type enumeration {
+          enum "auto";
+          enum "full";
+        }
+        default "auto";
+      }
+      leaf mac {
+        type yang:mac-address;
+      }
+      leaf mtu {
+        type uint32 { range "68..16000"; }
+        default "1500";
+      }
+      leaf up {
+        type boolean;
+      }
+      leaf v4 {
+        type inet:ipv4-address;
+      }
+      leaf v4p {
+        type inet:ipv4-prefix;
+      }
+      leaf v6 {
+        type inet:ipv6-address;
+      }
+      leaf v6p {
+        type inet:ipv6-prefix;
+      }
+      leaf vip {
+        type inet:ip-address;
+      }
+    }
+    container service {
+      presence "Configured.";
+      leaf name {
+        type string;
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+ "neighbors-oper": {
+  "interface": [
+   {
+    "name": "eth0",
+    "neighbor": [
+     {
+      "address": "10.0.2.2",
+      "family": "inet",
+      "lladdr": "52:55:0a:00:02:02",
+      "state": [
+       "REACHABLE"
+      ]
+     }
+    ]
+   },
+   {
+    "name": "eth1",
+    "neighbor": [
+     {
+      "address": "10.99.0.2",
+      "family": "inet",
+      "lladdr": "52:54:00:02:00:01",
+      "state": [
+       "STALE"
+      ]
+     },
+     {
+      "address": "fe80::5054:ff:fe02:1",
+      "family": "inet6",
+      "lladdr": "52:54:00:02:00:01",
+      "router": true,
+      "state": [
+       "REACHABLE"
+      ]
+     }
+    ]
+   }
+  ]
+ }
+}

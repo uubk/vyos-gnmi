@@ -1,0 +1,25 @@
+{
+ "data": {
+  "ShowServerStaticMappingsDhcp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "pool": "LAB",
+      "subnet": "10.99.10.0/24",
+      "boot_file_name": "",
+      "client_classes": [],
+      "hostname": "printer",
+      "next_server": "0.0.0.0",
+      "option_data": [],
+      "server_hostname": "",
+      "ip": "10.99.10.50",
+      "mac": "02:00:00:00:00:50"
+     }
+    ]
+   }
+  }
+ }
+}

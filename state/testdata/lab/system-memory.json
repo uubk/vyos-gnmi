@@ -1,0 +1,18 @@
+{
+ "data": {
+  "ShowMemory": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {
+     "total": 2077261824,
+     "free": 1378881536,
+     "used": 698380288,
+     "buffers": 7155712,
+     "cached": 568029184
+    }
+   }
+  }
+ }
+}

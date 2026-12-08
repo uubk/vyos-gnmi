@@ -1,0 +1,8 @@
+bin/
+.superpowers/
+.cache/
+.idea/
+__pycache__/
+.gnmi-key
+captures/
+/.amp/in/

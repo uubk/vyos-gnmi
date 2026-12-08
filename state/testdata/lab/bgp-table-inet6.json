@@ -1,0 +1,73 @@
+{
+ "data": {
+  "ShowBgp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "valid": true,
+      "bestpath": true,
+      "selection_reason": "First path received",
+      "path_from": "external",
+      "prefix": "fd00:99:101::",
+      "prefix_len": 64,
+      "network": "fd00:99:101::/64",
+      "version": 1,
+      "metric": 0,
+      "weight": 32768,
+      "peer_id": "(unspec)",
+      "path": "",
+      "origin": "IGP",
+      "nexthops": [
+       {
+        "ip": "::",
+        "hostname": "lab1",
+        "afi": "ipv6",
+        "scope": "global",
+        "link_local_only": false,
+        "length": 16,
+        "used": true
+       }
+      ],
+      "route_key": "fd00:99:101::/64"
+     },
+     {
+      "valid": true,
+      "bestpath": true,
+      "selection_reason": "First path received",
+      "path_from": "external",
+      "prefix": "fd00:99:102::",
+      "prefix_len": 64,
+      "network": "fd00:99:102::/64",
+      "version": 12,
+      "metric": 0,
+      "weight": 0,
+      "peer_id": "fd00:99::2",
+      "path": "65002",
+      "origin": "IGP",
+      "nexthops": [
+       {
+        "ip": "fd00:99::2",
+        "hostname": "lab2",
+        "afi": "ipv6",
+        "scope": "global",
+        "link_local_only": false,
+        "length": 32
+       },
+       {
+        "ip": "fe80::5054:ff:fe02:1",
+        "hostname": "lab2",
+        "afi": "ipv6",
+        "scope": "link-local",
+        "used": true
+       }
+      ],
+      "route_key": "fd00:99:102::/64"
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "data": {
+  "ShowVersion": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {
+     "version": "2026.11.26-0016-rolling",
+     "flavor": "generic",
+     "built_by": "autobuild@vyos.net",
+     "built_on": "Thu 26 Nov 2026 00:16 UTC",
+     "build_uuid": "301f02c1-22ea-41b7-aba7-0615021f4af6",
+     "build_git": "",
+     "build_branch": "",
+     "release_train": "rolling",
+     "architecture": "amd64",
+     "build_type": "development",
+     "build_comment": "",
+     "bugtracker_url": "https://vyos.dev",
+     "documentation_url": "https://docs.vyos.io/en/latest",
+     "project_news_url": "https://blog.vyos.io",
+     "support_url": "https://support.vyos.io",
+     "system_arch": "x86_64",
+     "system_type": "KVM guest",
+     "boot_via": "installed image",
+     "hardware_vendor": "QEMU",
+     "hardware_model": "Standard PC (i440FX + PIIX, 1996)",
+     "hardware_serial": "",
+     "hardware_uuid": "00000000-0000-4000-8000-000000000001",
+     "secure_boot": "n/a (BIOS)"
+    }
+   }
+  }
+ }
+}

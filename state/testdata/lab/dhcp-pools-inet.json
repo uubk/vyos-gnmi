@@ -1,0 +1,20 @@
+{
+ "data": {
+  "ShowServerPoolStatisticsDhcp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "pool": "LAB",
+      "size": 11,
+      "leases": 1,
+      "available": 10,
+      "use_percentage": 9
+     }
+    ]
+   }
+  }
+ }
+}

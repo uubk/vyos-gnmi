@@ -1,0 +1,96 @@
+module vyos-bgp-table-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-bgp-table-oper";
+  prefix bgp-table-oper;
+
+  description "BGP table of the default VRF of a VyOS router, as it reports it.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container bgp-table-oper {
+    config false;
+    list family {
+      key "name";
+      description "Address families: ipv4_unicast, ipv6_unicast";
+      leaf name {
+        type string;
+      }
+      leaf prefixes-total {
+        type uint32;
+      }
+      leaf table-omitted {
+        type boolean;
+      }
+      list prefix {
+        key "prefix";
+        description "Prefixes; absent when table-omitted is set";
+        leaf prefix {
+          type string;
+        }
+        list path {
+          key "peer";
+          description "Paths by the peer they come from, (unspec) for a network originated here; a further one of a peer has -2, -3 and so on appended";
+          leaf peer {
+            type string;
+          }
+          leaf valid {
+            type boolean;
+          }
+          leaf bestpath {
+            type boolean;
+          }
+          leaf multipath {
+            type boolean;
+          }
+          leaf selection-reason {
+            type string;
+          }
+          leaf path-from {
+            type string;
+          }
+          leaf origin {
+            type string;
+          }
+          leaf as-path {
+            type string;
+          }
+          leaf metric {
+            type uint32;
+          }
+          leaf loc-prf {
+            type uint32;
+          }
+          leaf weight {
+            type uint32;
+          }
+          list next-hop {
+            key "index";
+            description "Next hops by their position in the router's list, from 0";
+            leaf index {
+              type string;
+            }
+            leaf ip {
+              type string;
+            }
+            leaf hostname {
+              type string;
+            }
+            leaf afi {
+              type string;
+            }
+            leaf scope {
+              type string;
+            }
+            leaf used {
+              type boolean;
+            }
+            leaf link-local-only {
+              type boolean;
+            }
+          }
+        }
+      }
+    }
+  }
+}

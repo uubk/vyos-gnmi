@@ -1,0 +1,22 @@
+{
+ "data": {
+  "ShowNeighbor": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "dst": "fe80::5054:ff:fe02:1",
+      "dev": "eth1",
+      "lladdr": "52:54:00:02:00:01",
+      "router": null,
+      "state": [
+       "REACHABLE"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

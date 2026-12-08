@@ -1,0 +1,70 @@
+module vyos-interfaces-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-interfaces-oper";
+  prefix interfaces-oper;
+
+  import ietf-yang-types { prefix yang; }
+
+  description "Status and counters of the interfaces of a VyOS router, as it reports them.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container interfaces-oper {
+    config false;
+    list interface {
+      key "name";
+      description "Interfaces";
+      leaf name {
+        type string;
+      }
+      leaf-list address {
+        type string;
+      }
+      leaf admin-state {
+        type string;
+      }
+      container counters {
+        leaf rx-bytes {
+          type yang:counter64;
+        }
+        leaf rx-dropped {
+          type yang:counter64;
+        }
+        leaf rx-over-errors {
+          type yang:counter64;
+        }
+        leaf rx-packets {
+          type yang:counter64;
+        }
+        leaf tx-bytes {
+          type yang:counter64;
+        }
+        leaf tx-carrier-errors {
+          type yang:counter64;
+        }
+        leaf tx-dropped {
+          type yang:counter64;
+        }
+        leaf tx-packets {
+          type yang:counter64;
+        }
+      }
+      leaf description {
+        type string;
+      }
+      leaf mac {
+        type string;
+      }
+      leaf mtu {
+        type uint32;
+      }
+      leaf oper-state {
+        type string;
+      }
+      leaf vrf {
+        type string;
+      }
+    }
+  }
+}

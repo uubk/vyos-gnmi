@@ -1,0 +1,96 @@
+module vyos-gnmi-gateway {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-gnmi-gateway";
+  prefix gateway;
+
+  description "The routers a gNMI gateway serves, each a target, and what they share.";
+
+  revision 2026-12-07;
+  extension secret { description "A sensitive value."; }
+
+  container gateway {
+    container defaults {
+      description "The members of every target that states none of its own";
+      presence "Configured.";
+      leaf tls-insecure {
+        description "Whether the router's certificate goes unchecked; false unless stated";
+        type boolean;
+      }
+      leaf reread {
+        description "How often to read the configuration of the router again, a duration; 5m unless stated";
+        type string;
+      }
+      leaf save {
+        description "Save the configuration on the router after a change that holds; true unless stated";
+        type boolean;
+      }
+      leaf guard {
+        description "Commit-confirm window, a duration of whole minutes: the router reverts a change by itself unless the gateway can still read it afterwards; 0 turns this off; 2m unless stated";
+        type string;
+      }
+      leaf allow-reboot {
+        description "Change a router that reverts an unconfirmed commit by reboot (its default) instead of by reload; false unless stated";
+        type boolean;
+      }
+      leaf state-poll {
+        description "How often to read the state of the interfaces, BGP and IPsec from the router's GraphQL API, a duration; the system is read every second time, neighbours, routes, the BGP table and DHCP every third, LLDP every sixth; 0 serves no state; 10s unless stated";
+        type string;
+      }
+      leaf state-max-routes {
+        description "The most routes of one address family whose table is read; above it only the counts are served; 0 reads no table; 10000 unless stated";
+        type uint32;
+      }
+      leaf state-max-bgp-prefixes {
+        description "The most prefixes of one address family whose BGP table is read; above it only their number is served; 0 reads no table; 10000 unless stated";
+        type uint32;
+      }
+    }
+    list target {
+      key "name";
+      description "The routers the gateway serves, by the name a request names its target by";
+      leaf name {
+        type string;
+      }
+      leaf address {
+        description "URL of the router's API, without a user or password";
+        type string;
+      }
+      leaf api-key {
+        description "The API key of the router, which reads as \"redacted\"; the secrets hold it as api-key.<name>, never the targets file";
+        type string;
+      }
+      leaf tls-insecure {
+        description "Whether the router's certificate goes unchecked; false unless stated";
+        type boolean;
+      }
+      leaf reread {
+        description "How often to read the configuration of the router again, a duration; 5m unless stated";
+        type string;
+      }
+      leaf save {
+        description "Save the configuration on the router after a change that holds; true unless stated";
+        type boolean;
+      }
+      leaf guard {
+        description "Commit-confirm window, a duration of whole minutes: the router reverts a change by itself unless the gateway can still read it afterwards; 0 turns this off; 2m unless stated";
+        type string;
+      }
+      leaf allow-reboot {
+        description "Change a router that reverts an unconfirmed commit by reboot (its default) instead of by reload; false unless stated";
+        type boolean;
+      }
+      leaf state-poll {
+        description "How often to read the state of the interfaces, BGP and IPsec from the router's GraphQL API, a duration; the system is read every second time, neighbours, routes, the BGP table and DHCP every third, LLDP every sixth; 0 serves no state; 10s unless stated";
+        type string;
+      }
+      leaf state-max-routes {
+        description "The most routes of one address family whose table is read; above it only the counts are served; 0 reads no table; 10000 unless stated";
+        type uint32;
+      }
+      leaf state-max-bgp-prefixes {
+        description "The most prefixes of one address family whose BGP table is read; above it only their number is served; 0 reads no table; 10000 unless stated";
+        type uint32;
+      }
+    }
+  }
+}

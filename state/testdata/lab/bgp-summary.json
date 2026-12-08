@@ -1,0 +1,117 @@
+{
+ "data": {
+  "ShowSummaryBgp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {
+     "ipv4_unicast": {
+      "router_id": "10.99.101.1",
+      "as": 65001,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "table_version": 2,
+      "rib_count": 2,
+      "rib_memory": 320,
+      "peer_count": 2,
+      "peer_memory": 61392,
+      "peers": {
+       "10_99_0_2": {
+        "hostname": "lab2",
+        "software_version": "n/a",
+        "remote_as": 65002,
+        "local_as": 65001,
+        "version": 4,
+        "msg_rcvd": 5,
+        "msg_sent": 6,
+        "table_version": 2,
+        "outq": 0,
+        "inq": 0,
+        "peer_uptime": "00:00:17",
+        "peer_uptime_msec": 17000,
+        "peer_uptime_established_epoch": 1795861058,
+        "pfx_rcd": 1,
+        "pfx_snt": 2,
+        "state": "Established",
+        "peer_state": "OK",
+        "connections_established": 1,
+        "connections_dropped": 0,
+        "id_type": "ipv4"
+       },
+       "10_99_0_3": {
+        "software_version": "n/a",
+        "remote_as": 65003,
+        "local_as": 65001,
+        "version": 4,
+        "msg_rcvd": 0,
+        "msg_sent": 0,
+        "table_version": 0,
+        "outq": 0,
+        "inq": 0,
+        "peer_uptime": "never",
+        "peer_uptime_msec": 0,
+        "pfx_rcd": 0,
+        "pfx_snt": 0,
+        "state": "Active",
+        "peer_state": "OK",
+        "connections_established": 0,
+        "connections_dropped": 0,
+        "id_type": "ipv4"
+       }
+      },
+      "failed_peers": 1,
+      "displayed_peers": 2,
+      "total_peers": 2,
+      "dynamic_peers": 0,
+      "best_path": {
+       "multi_path_relax": "false"
+      }
+     },
+     "ipv6_unicast": {
+      "router_id": "10.99.101.1",
+      "as": 65001,
+      "vrf_id": 0,
+      "vrf_name": "default",
+      "table_version": 2,
+      "rib_count": 2,
+      "rib_memory": 320,
+      "peer_count": 1,
+      "peer_memory": 30696,
+      "peers": {
+       "fd00_99_2": {
+        "hostname": "lab2",
+        "software_version": "n/a",
+        "remote_as": 65002,
+        "local_as": 65001,
+        "version": 4,
+        "msg_rcvd": 6,
+        "msg_sent": 8,
+        "table_version": 2,
+        "outq": 0,
+        "inq": 0,
+        "peer_uptime": "00:00:17",
+        "peer_uptime_msec": 17000,
+        "peer_uptime_established_epoch": 1795861058,
+        "pfx_rcd": 1,
+        "pfx_snt": 2,
+        "state": "Established",
+        "peer_state": "OK",
+        "connections_established": 1,
+        "connections_dropped": 0,
+        "id_type": "ipv6"
+       }
+      },
+      "failed_peers": 0,
+      "displayed_peers": 1,
+      "total_peers": 1,
+      "dynamic_peers": 0,
+      "best_path": {
+       "multi_path_relax": "false"
+      }
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,67 @@
+{
+ "interfaces-oper": {
+  "interface": [
+   {
+    "name": "eth0",
+    "address": [
+     "10.0.2.15/24"
+    ],
+    "admin-state": "up",
+    "counters": {
+     "rx-bytes": 42324,
+     "rx-dropped": 0,
+     "rx-over-errors": 0,
+     "rx-packets": 321,
+     "tx-bytes": 80791,
+     "tx-carrier-errors": 0,
+     "tx-dropped": 0,
+     "tx-packets": 219
+    },
+    "mac": "52:54:00:01:00:00",
+    "mtu": 1500,
+    "oper-state": "up"
+   },
+   {
+    "name": "eth1",
+    "address": [
+     "10.99.0.1/24"
+    ],
+    "admin-state": "up",
+    "counters": {
+     "rx-bytes": 11548,
+     "rx-dropped": 0,
+     "rx-over-errors": 0,
+     "rx-packets": 63,
+     "tx-bytes": 6836,
+     "tx-carrier-errors": 0,
+     "tx-dropped": 0,
+     "tx-packets": 49
+    },
+    "mac": "52:54:00:01:00:01",
+    "mtu": 1500,
+    "oper-state": "up"
+   },
+   {
+    "name": "lo",
+    "address": [
+     "127.0.0.1/8",
+     "::1/128"
+    ],
+    "admin-state": "up",
+    "counters": {
+     "rx-bytes": 6348,
+     "rx-dropped": 0,
+     "rx-over-errors": 0,
+     "rx-packets": 84,
+     "tx-bytes": 6348,
+     "tx-carrier-errors": 0,
+     "tx-dropped": 0,
+     "tx-packets": 84
+    },
+    "mac": "00:00:00:00:00:00",
+    "mtu": 65536,
+    "oper-state": "unknown"
+   }
+  ]
+ }
+}

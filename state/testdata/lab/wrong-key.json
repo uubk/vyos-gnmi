@@ -1,0 +1,12 @@
+{
+ "data": {
+  "ShowSummaryInterfaces": {
+   "success": false,
+   "errors": [
+    "invalid API key"
+   ],
+   "op_mode_error": null,
+   "data": null
+  }
+ }
+}

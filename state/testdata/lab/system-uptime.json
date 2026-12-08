@@ -1,0 +1,19 @@
+{
+ "data": {
+  "ShowUptime": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": {
+     "uptime": "7m 5s",
+     "load_average": {
+      "1": 0.0,
+      "5": 0.005,
+      "15": 0.0
+     }
+    }
+   }
+  }
+ }
+}

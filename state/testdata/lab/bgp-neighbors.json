@@ -1,0 +1,430 @@
+{
+ "data": {
+  "ShowNeighborsBgp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "neighbor_addr": "10.99.0.2",
+      "remote_as": 65002,
+      "local_as": 65001,
+      "local_as_replace_as_dual_as": false,
+      "nbr_external_link": true,
+      "local_role": "undefined",
+      "remote_role": "undefined",
+      "hostname": "lab2",
+      "bgp_version": 4,
+      "remote_router_id": "10.99.102.1",
+      "local_router_id": "10.99.101.1",
+      "bgp_state": "Established",
+      "bgp_timer_up_msec": 17000,
+      "bgp_timer_up_string": "00:00:17",
+      "bgp_timer_up_established_epoch": 1795861058,
+      "bgp_timer_last_read": 16000,
+      "bgp_timer_last_write": 16000,
+      "bgp_in_update_elapsed_time_msecs": 16000,
+      "bgp_timer_configured_hold_time_msecs": 180000,
+      "bgp_timer_configured_keep_alive_interval_msecs": 60000,
+      "bgp_timer_hold_time_msecs": 180000,
+      "bgp_timer_keep_alive_interval_msecs": 60000,
+      "bgp_tcp_mss_configured": 0,
+      "bgp_tcp_mss_synced": 1448,
+      "extended_optional_parameters_length": false,
+      "bgp_timer_configured_conditional_advertisements_sec": 60,
+      "neighbor_capabilities": {
+       "4byte_as": "advertisedAndReceived",
+       "extended_message": "advertisedAndReceived",
+       "add_path": {
+        "ipv4_unicast": {
+         "rx_advertised_and_received": true,
+         "rx_advertised": true,
+         "rx_received": true
+        }
+       },
+       "paths_limit": {
+        "ipv4_unicast": {
+         "advertised_and_received": true,
+         "advertised_paths_limit": 0,
+         "received_paths_limit": 0
+        }
+       },
+       "long_lived_graceful_restart": "advertisedAndReceived",
+       "long_lived_graceful_restart_by_peer": {},
+       "route_refresh": "advertisedAndReceived",
+       "enhanced_route_refresh": "advertisedAndReceived",
+       "multiprotocol_extensions": {
+        "ipv4_unicast": {
+         "advertised_and_received": true
+        }
+       },
+       "host_name": {
+        "adv_host_name": "lab1",
+        "adv_domain_name": "n/a",
+        "rcv_host_name": "lab2",
+        "rcv_domain_name": "n/a"
+       },
+       "software_version": {},
+       "link_local_next_hop": {
+        "advertised": false,
+        "received": false
+       },
+       "graceful_restart": "advertisedAndReceived",
+       "graceful_restart_remote_timer_sec": 120,
+       "r_bit_received": true,
+       "n_bit_received": true,
+       "address_families_by_peer": "none"
+      },
+      "graceful_restart_info": {
+       "end_of_rib_send": {
+        "ipv4_unicast": true
+       },
+       "end_of_rib_recv": {
+        "ipv4_unicast": true
+       },
+       "local_gr_mode": "Helper*",
+       "remote_gr_mode": "Helper",
+       "r_bit": true,
+       "n_bit": true,
+       "timers": {
+        "configured_restart_timer": 120,
+        "configured_llgr_stale_time": 0,
+        "received_restart_timer": 120
+       },
+       "ipv4_unicast": {
+        "f_bit": false,
+        "end_of_rib_status": {
+         "end_of_rib_send": true,
+         "end_of_rib_sent_after_update": true,
+         "end_of_rib_recv": true
+        },
+        "timers": {
+         "stale_path_timer": 360,
+         "llgr_stale_time": 0
+        }
+       }
+      },
+      "message_stats": {
+       "depth_inq": 0,
+       "depth_outq": 0,
+       "opens_sent": 2,
+       "opens_recv": 1,
+       "notifications_sent": 0,
+       "notifications_recv": 0,
+       "updates_sent": 3,
+       "updates_recv": 3,
+       "keepalives_sent": 1,
+       "keepalives_recv": 1,
+       "route_refresh_sent": 0,
+       "route_refresh_recv": 0,
+       "capability_sent": 0,
+       "capability_recv": 0,
+       "total_sent": 6,
+       "total_recv": 5
+      },
+      "prefix_stats": {
+       "inbound_filtered": 0,
+       "aspath_loop": 1,
+       "originator_loop": 0,
+       "cluster_loop": 0,
+       "invalid_next_hop": 0,
+       "withdrawn": 0,
+       "attributes_discarded": 0
+      },
+      "min_btwn_advertisement_runs_timer_msecs": 0,
+      "bgp_update_delay_timer_msecs": 0,
+      "bgp_update_delay_timer_msecs_remaining": 0,
+      "address_family_info": {
+       "ipv4_unicast": {
+        "update_group_id": 1,
+        "sub_group_id": 1,
+        "packet_queue_length": 0,
+        "comm_attri_sent_to_nbr": "standardAndextendedAndlarge",
+        "accepted_prefix_counter": 1,
+        "sent_prefix_counter": 2,
+        "received_prefix_dup": 0
+       }
+      },
+      "connections_established": 1,
+      "connections_dropped": 0,
+      "last_reset_timer_msecs": 19000,
+      "last_reset_due_to": "No path to specified Neighbor",
+      "last_reset_code": 27,
+      "software_version": "n/a",
+      "external_bgp_nbr_max_hops_away": 1,
+      "host_local": "10.99.0.1",
+      "port_local": 179,
+      "host_foreign": "10.99.0.2",
+      "port_foreign": 57686,
+      "nexthop": "10.99.0.1",
+      "nexthop_global": "fd00:99::1",
+      "nexthop_local": "fe80::5054:ff:fe01:1",
+      "bgp_connection": "sharedNetwork",
+      "connect_retry_timer": 30,
+      "estimated_rtt_in_msecs": 0,
+      "read_thread": "on",
+      "write_thread": "on",
+      "neighbor": "10.99.0.2"
+     },
+     {
+      "neighbor_addr": "10.99.0.3",
+      "remote_as": 65003,
+      "local_as": 65001,
+      "local_as_replace_as_dual_as": false,
+      "nbr_external_link": true,
+      "local_role": "undefined",
+      "remote_role": "undefined",
+      "hostname": "Unknown",
+      "bgp_version": 4,
+      "remote_router_id": "0.0.0.0",
+      "local_router_id": "10.99.101.1",
+      "bgp_state": "Active",
+      "bgp_timer_last_read": 19000,
+      "bgp_timer_last_write": 5272000,
+      "bgp_in_update_elapsed_time_msecs": 5272000,
+      "bgp_timer_configured_hold_time_msecs": 180000,
+      "bgp_timer_configured_keep_alive_interval_msecs": 60000,
+      "bgp_timer_hold_time_msecs": 180000,
+      "bgp_timer_keep_alive_interval_msecs": 60000,
+      "bgp_tcp_mss_configured": 0,
+      "bgp_tcp_mss_synced": 0,
+      "extended_optional_parameters_length": false,
+      "bgp_timer_configured_conditional_advertisements_sec": 60,
+      "graceful_restart_info": {
+       "end_of_rib_send": {},
+       "end_of_rib_recv": {},
+       "local_gr_mode": "Helper*",
+       "remote_gr_mode": "NotApplicable",
+       "r_bit": false,
+       "n_bit": false,
+       "timers": {
+        "configured_restart_timer": 120,
+        "configured_llgr_stale_time": 0,
+        "received_restart_timer": 0
+       }
+      },
+      "message_stats": {
+       "depth_inq": 0,
+       "depth_outq": 0,
+       "opens_sent": 0,
+       "opens_recv": 0,
+       "notifications_sent": 0,
+       "notifications_recv": 0,
+       "updates_sent": 0,
+       "updates_recv": 0,
+       "keepalives_sent": 0,
+       "keepalives_recv": 0,
+       "route_refresh_sent": 0,
+       "route_refresh_recv": 0,
+       "capability_sent": 0,
+       "capability_recv": 0,
+       "total_sent": 0,
+       "total_recv": 0
+      },
+      "prefix_stats": {
+       "inbound_filtered": 0,
+       "aspath_loop": 0,
+       "originator_loop": 0,
+       "cluster_loop": 0,
+       "invalid_next_hop": 0,
+       "withdrawn": 0,
+       "attributes_discarded": 0
+      },
+      "min_btwn_advertisement_runs_timer_msecs": 0,
+      "bgp_update_delay_timer_msecs": 0,
+      "bgp_update_delay_timer_msecs_remaining": 0,
+      "address_family_info": {
+       "ipv4_unicast": {
+        "comm_attri_sent_to_nbr": "standardAndextendedAndlarge",
+        "accepted_prefix_counter": 0,
+        "received_prefix_dup": 0
+       }
+      },
+      "connections_established": 0,
+      "connections_dropped": 0,
+      "last_reset_timer_msecs": 19000,
+      "last_reset_due_to": "No path to specified Neighbor",
+      "last_reset_code": 27,
+      "software_version": "n/a",
+      "external_bgp_nbr_max_hops_away": 1,
+      "host_local": "10.99.0.1",
+      "port_local": 45046,
+      "host_foreign": "10.99.0.3",
+      "port_foreign": 179,
+      "nexthop": "0.0.0.0",
+      "nexthop_global": "::",
+      "nexthop_local": "::",
+      "bgp_connection": "nonSharedNetwork",
+      "connect_retry_timer": 30,
+      "next_connect_timer_due_in_msecs": 14000,
+      "read_thread": "off",
+      "write_thread": "off",
+      "neighbor": "10.99.0.3"
+     },
+     {
+      "neighbor_addr": "fd00:99::2",
+      "remote_as": 65002,
+      "local_as": 65001,
+      "local_as_replace_as_dual_as": false,
+      "nbr_external_link": true,
+      "local_role": "undefined",
+      "remote_role": "undefined",
+      "hostname": "lab2",
+      "bgp_version": 4,
+      "remote_router_id": "10.99.102.1",
+      "local_router_id": "10.99.101.1",
+      "bgp_state": "Established",
+      "bgp_timer_up_msec": 17000,
+      "bgp_timer_up_string": "00:00:17",
+      "bgp_timer_up_established_epoch": 1795861058,
+      "bgp_timer_last_read": 16000,
+      "bgp_timer_last_write": 16000,
+      "bgp_in_update_elapsed_time_msecs": 16000,
+      "bgp_timer_configured_hold_time_msecs": 180000,
+      "bgp_timer_configured_keep_alive_interval_msecs": 60000,
+      "bgp_timer_hold_time_msecs": 180000,
+      "bgp_timer_keep_alive_interval_msecs": 60000,
+      "bgp_tcp_mss_configured": 0,
+      "bgp_tcp_mss_synced": 1428,
+      "extended_optional_parameters_length": false,
+      "bgp_timer_configured_conditional_advertisements_sec": 60,
+      "neighbor_capabilities": {
+       "4byte_as": "advertisedAndReceived",
+       "extended_message": "advertisedAndReceived",
+       "add_path": {
+        "ipv6_unicast": {
+         "rx_advertised_and_received": true,
+         "rx_advertised": true,
+         "rx_received": true
+        }
+       },
+       "paths_limit": {
+        "ipv6_unicast": {
+         "advertised_and_received": true,
+         "advertised_paths_limit": 0,
+         "received_paths_limit": 0
+        }
+       },
+       "long_lived_graceful_restart": "advertisedAndReceived",
+       "long_lived_graceful_restart_by_peer": {},
+       "route_refresh": "advertisedAndReceived",
+       "enhanced_route_refresh": "advertisedAndReceived",
+       "multiprotocol_extensions": {
+        "ipv6_unicast": {
+         "advertised_and_received": true
+        }
+       },
+       "host_name": {
+        "adv_host_name": "lab1",
+        "adv_domain_name": "n/a",
+        "rcv_host_name": "lab2",
+        "rcv_domain_name": "n/a"
+       },
+       "software_version": {},
+       "link_local_next_hop": {
+        "advertised": false,
+        "received": false
+       },
+       "graceful_restart": "advertisedAndReceived",
+       "graceful_restart_remote_timer_sec": 120,
+       "r_bit_received": true,
+       "n_bit_received": true,
+       "address_families_by_peer": "none"
+      },
+      "graceful_restart_info": {
+       "end_of_rib_send": {
+        "ipv6_unicast": true
+       },
+       "end_of_rib_recv": {
+        "ipv6_unicast": true
+       },
+       "local_gr_mode": "Helper*",
+       "remote_gr_mode": "Helper",
+       "r_bit": true,
+       "n_bit": true,
+       "timers": {
+        "configured_restart_timer": 120,
+        "configured_llgr_stale_time": 0,
+        "received_restart_timer": 120
+       },
+       "ipv6_unicast": {
+        "f_bit": false,
+        "end_of_rib_status": {
+         "end_of_rib_send": true,
+         "end_of_rib_sent_after_update": true,
+         "end_of_rib_recv": true
+        },
+        "timers": {
+         "stale_path_timer": 360,
+         "llgr_stale_time": 0
+        }
+       }
+      },
+      "message_stats": {
+       "depth_inq": 0,
+       "depth_outq": 0,
+       "opens_sent": 2,
+       "opens_recv": 2,
+       "notifications_sent": 2,
+       "notifications_recv": 0,
+       "updates_sent": 3,
+       "updates_recv": 3,
+       "keepalives_sent": 1,
+       "keepalives_recv": 1,
+       "route_refresh_sent": 0,
+       "route_refresh_recv": 0,
+       "capability_sent": 0,
+       "capability_recv": 0,
+       "total_sent": 8,
+       "total_recv": 6
+      },
+      "prefix_stats": {
+       "inbound_filtered": 0,
+       "aspath_loop": 1,
+       "originator_loop": 0,
+       "cluster_loop": 0,
+       "invalid_next_hop": 0,
+       "withdrawn": 0,
+       "attributes_discarded": 0
+      },
+      "min_btwn_advertisement_runs_timer_msecs": 0,
+      "bgp_update_delay_timer_msecs": 0,
+      "bgp_update_delay_timer_msecs_remaining": 0,
+      "address_family_info": {
+       "ipv6_unicast": {
+        "update_group_id": 2,
+        "sub_group_id": 2,
+        "packet_queue_length": 0,
+        "comm_attri_sent_to_nbr": "standardAndextendedAndlarge",
+        "accepted_prefix_counter": 1,
+        "sent_prefix_counter": 2,
+        "received_prefix_dup": 0
+       }
+      },
+      "connections_established": 1,
+      "connections_dropped": 0,
+      "last_reset_timer_msecs": 19000,
+      "last_reset_due_to": "Cease: connection collision",
+      "last_reset_code": 43,
+      "software_version": "n/a",
+      "external_bgp_nbr_max_hops_away": 1,
+      "host_local": "fd00:99::1",
+      "port_local": 179,
+      "host_foreign": "fd00:99::2",
+      "port_foreign": 46930,
+      "nexthop": "10.99.0.1",
+      "nexthop_global": "fd00:99::1",
+      "nexthop_local": "fe80::5054:ff:fe01:1",
+      "bgp_connection": "sharedNetwork",
+      "connect_retry_timer": 30,
+      "estimated_rtt_in_msecs": 0,
+      "read_thread": "on",
+      "write_thread": "on",
+      "neighbor": "fd00:99::2"
+     }
+    ]
+   }
+  }
+ }
+}

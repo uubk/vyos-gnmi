@@ -1,0 +1,70 @@
+module vyos-lldp-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-lldp-oper";
+  prefix lldp-oper;
+
+  description "LLDP neighbours of a VyOS router, as it reports them.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container lldp-oper {
+    config false;
+    list interface {
+      key "name";
+      description "Interfaces that have LLDP neighbours";
+      leaf name {
+        type string;
+      }
+      list neighbor {
+        key "name";
+        description "Neighbours, named by their system name; without one by their chassis id";
+        leaf name {
+          type string;
+        }
+        leaf age {
+          type string;
+        }
+        list capability {
+          key "type";
+          leaf type {
+            type string;
+          }
+          leaf enabled {
+            type boolean;
+          }
+        }
+        leaf chassis-descr {
+          type string;
+        }
+        leaf chassis-id {
+          type string;
+        }
+        leaf chassis-id-type {
+          type string;
+        }
+        leaf-list mgmt-ip {
+          type string;
+        }
+        leaf port-descr {
+          type string;
+        }
+        leaf port-id {
+          type string;
+        }
+        leaf port-id-type {
+          type string;
+        }
+        leaf port-ttl {
+          type string;
+        }
+        leaf rid {
+          type string;
+        }
+        leaf via {
+          type string;
+        }
+      }
+    }
+  }
+}

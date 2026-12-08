@@ -1,0 +1,39 @@
+# Run with: make lint
+version: "2"
+linters:
+  default: none
+  enable:
+    - bodyclose
+    - errcheck
+    - errorlint
+    - gosec
+    - govet
+    - ineffassign
+    - nolintlint
+    - staticcheck
+    - unparam
+    - unused
+  settings:
+    gosec:
+      # G104 is errcheck's unchecked errors once more.
+      excludes: [G104]
+    staticcheck:
+      # QF are suggestions for another spelling of correct code.
+      checks: ["all", "-QF*"]
+  exclusions:
+    generated: strict
+    presets:
+      # Unchecked Close, Remove and writes to a terminal or a response.
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters: [errcheck, unparam]
+      # Tests read their fixtures, run yanglint, and use made-up keys.
+      - path: _test\.go
+        linters: [gosec]
+formatters:
+  enable:
+    - gofmt
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0

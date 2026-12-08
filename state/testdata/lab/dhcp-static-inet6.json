@@ -1,0 +1,27 @@
+{
+ "data": {
+  "ShowServerStaticMappingsDhcp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "pool": "LAB6",
+      "subnet": "fd00:99:10::/64",
+      "client_classes": [],
+      "duid": "00:01:00:01:2f:00:00:01:02:00:00:00:00:50",
+      "hostname": "printer",
+      "ip_addresses": [
+       "fd00:99:10::50"
+      ],
+      "option_data": [],
+      "prefixes": [],
+      "ip": null,
+      "mac": null
+     }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "lldp-oper": {
+  "interface": [
+   {
+    "name": "eth1",
+    "neighbor": [
+     {
+      "name": "lab1",
+      "age": "0 day, 00:02:04",
+      "capability": [
+       {
+        "type": "Bridge",
+        "enabled": false
+       },
+       {
+        "type": "Router",
+        "enabled": true
+       },
+       {
+        "type": "Wlan",
+        "enabled": false
+       },
+       {
+        "type": "Station",
+        "enabled": false
+       }
+      ],
+      "chassis-descr": "VyOS 2026.11.26-0016-rolling",
+      "chassis-id": "52:54:00:01:00:00",
+      "chassis-id-type": "mac",
+      "mgmt-ip": [
+       "10.0.2.15",
+       "fe80::200:ff:fe00:0"
+      ],
+      "port-descr": "eth1",
+      "port-id": "52:54:00:01:00:01",
+      "port-id-type": "mac",
+      "port-ttl": "120",
+      "rid": "1",
+      "via": "LLDP"
+     },
+     {
+      "name": "lab3",
+      "age": "0 day, 00:02:04",
+      "capability": [
+       {
+        "type": "Bridge",
+        "enabled": false
+       },
+       {
+        "type": "Router",
+        "enabled": true
+       },
+       {
+        "type": "Wlan",
+        "enabled": false
+       },
+       {
+        "type": "Station",
+        "enabled": false
+       }
+      ],
+      "chassis-descr": "VyOS 2026.11.26-0016-rolling",
+      "chassis-id": "52:54:00:03:00:00",
+      "chassis-id-type": "mac",
+      "mgmt-ip": [
+       "10.0.2.15",
+       "fe80::200:ff:fe00:0"
+      ],
+      "port-descr": "eth1",
+      "port-id": "52:54:00:03:00:01",
+      "port-id-type": "mac",
+      "port-ttl": "120",
+      "rid": "2",
+      "via": "LLDP"
+     },
+     {
+      "name": "lab2",
+      "age": "0 day, 00:02:04",
+      "capability": [
+       {
+        "type": "Bridge",
+        "enabled": false
+       },
+       {
+        "type": "Router",
+        "enabled": true
+       },
+       {
+        "type": "Wlan",
+        "enabled": false
+       },
+       {
+        "type": "Station",
+        "enabled": false
+       }
+      ],
+      "chassis-descr": "VyOS 2026.11.26-0016-rolling",
+      "chassis-id": "52:54:00:02:00:00",
+      "chassis-id-type": "mac",
+      "mgmt-ip": [
+       "10.0.2.15",
+       "fe80::200:ff:fe00:0"
+      ],
+      "port-descr": "eth1",
+      "port-id": "52:54:00:02:00:01",
+      "port-id-type": "mac",
+      "port-ttl": "120",
+      "rid": "3",
+      "via": "LLDP"
+     }
+    ]
+   }
+  ]
+ }
+}

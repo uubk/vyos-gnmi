@@ -1,0 +1,16 @@
+{
+ "data": {
+  "ShowNeighborsLldp": {
+   "success": false,
+   "errors": [
+    "op_mode_error"
+   ],
+   "op_mode_error": {
+    "name": "UnconfiguredSubsystem",
+    "message": "LLDP is not configured",
+    "vyos_code": 2000
+   },
+   "data": null
+  }
+ }
+}

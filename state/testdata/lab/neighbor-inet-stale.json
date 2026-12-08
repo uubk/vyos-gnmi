@@ -1,0 +1,21 @@
+{
+ "data": {
+  "ShowNeighbor": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "dst": "10.99.0.2",
+      "dev": "eth1",
+      "lladdr": "52:54:00:02:00:01",
+      "state": [
+       "STALE"
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

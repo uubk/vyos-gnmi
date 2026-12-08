@@ -1,0 +1,5 @@
+{
+ "success": true,
+ "data": "IP Address    MAC address        State    Lease start          Lease expiration     Remaining    Pool    Hostname    Origin\n------------  -----------------  -------  -------------------  -------------------  -----------  ------  ----------  --------\n10.99.10.100  52:54:00:02:00:01  active   2026-11-28 15:44:49  2026-11-29 15:44:49  23:17:25     LAB     lab2        local\n",
+ "error": null
+}

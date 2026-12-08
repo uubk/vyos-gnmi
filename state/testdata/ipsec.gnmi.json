@@ -1,0 +1,223 @@
+{
+ "ipsec-oper": {
+  "connection": [
+   {
+    "name": "DEAD",
+    "state": "down",
+    "remote-address": [
+     "10.99.0.9"
+    ],
+    "local-id": "10.99.0.1",
+    "remote-id": "10.99.0.9",
+    "version": "IKEv2",
+    "ppk": "none/no",
+    "child": [
+     {
+      "name": "DEAD-tunnel-1",
+      "state": "down",
+      "local-ts": [
+       "10.99.121.0/24"
+      ],
+      "remote-ts": [
+       "10.99.122.0/24"
+      ],
+      "dpd-action": "start",
+      "close-action": "none"
+     }
+    ]
+   },
+   {
+    "name": "LAB2",
+    "state": "up",
+    "remote-address": [
+     "10.99.0.2"
+    ],
+    "local-id": "10.99.0.1",
+    "remote-id": "10.99.0.2",
+    "version": "IKEv2",
+    "ppk": "none/no",
+    "proposal": {
+     "cipher": "AES",
+     "mode": "CBC",
+     "key-size": 256,
+     "hash": "HMAC_SHA2_256_128",
+     "dh": "MODP_2048"
+    },
+    "child": [
+     {
+      "name": "LAB2-tunnel-1",
+      "state": "up",
+      "local-ts": [
+       "10.99.111.0/24"
+      ],
+      "remote-ts": [
+       "10.99.112.0/24"
+      ],
+      "dpd-action": "start",
+      "close-action": "none",
+      "proposal": {
+       "cipher": "AES",
+       "mode": "CBC",
+       "key-size": 256,
+       "hash": "HMAC_SHA2_256_128"
+      }
+     }
+    ]
+   },
+   {
+    "name": "ra-RA",
+    "state": "up",
+    "remote-address": [
+     "%any"
+    ],
+    "local-id": "lab1.ra.lab",
+    "version": "IKEv2",
+    "ppk": "none/no",
+    "proposal": {
+     "cipher": "AES",
+     "mode": "CBC",
+     "key-size": 256,
+     "hash": "HMAC_SHA2_256_128",
+     "dh": "MODP_2048"
+    },
+    "child": [
+     {
+      "name": "RA-client",
+      "state": "up",
+      "local-ts": [
+       "10.99.131.0/24"
+      ],
+      "remote-ts": [
+       "dynamic"
+      ],
+      "dpd-action": "none",
+      "close-action": "none",
+      "proposal": {
+       "cipher": "AES",
+       "mode": "CBC",
+       "key-size": 256,
+       "hash": "HMAC_SHA2_256_128"
+      }
+     }
+    ]
+   }
+  ],
+  "sa": [
+   {
+    "unique-id": "9",
+    "name": "dead",
+    "version": 2,
+    "state": "CONNECTING",
+    "initiator": true,
+    "local-host": "10.99.0.1",
+    "local-port": 500,
+    "local-id": "%any",
+    "remote-host": "10.99.0.9",
+    "remote-port": 500,
+    "remote-id": "%any",
+    "initiator-spi": "c3f5b682453dca4e",
+    "responder-spi": "0000000000000000"
+   },
+   {
+    "unique-id": "10",
+    "name": "lab2",
+    "version": 2,
+    "state": "ESTABLISHED",
+    "initiator": true,
+    "local-host": "10.99.0.1",
+    "local-port": 4500,
+    "local-id": "10.99.0.1",
+    "remote-host": "10.99.0.2",
+    "remote-port": 4500,
+    "remote-id": "10.99.0.2",
+    "initiator-spi": "11e72d851216daa5",
+    "responder-spi": "15a3b710405e6724",
+    "encr-alg": "AES_CBC",
+    "encr-keysize": 256,
+    "integ-alg": "HMAC_SHA2_256_128",
+    "prf-alg": "PRF_HMAC_SHA2_256",
+    "dh-group": "MODP_2048",
+    "established-at": 1795899968,
+    "child-sa": [
+     {
+      "unique-id": "5",
+      "name": "LAB2-tunnel-1",
+      "reqid": 1,
+      "state": "INSTALLED",
+      "mode": "TUNNEL",
+      "protocol": "ESP",
+      "spi-in": "c989c712",
+      "spi-out": "cd0b63a9",
+      "encr-alg": "AES_CBC",
+      "encr-keysize": 256,
+      "integ-alg": "HMAC_SHA2_256_128",
+      "local-ts": [
+       "10.99.111.0/24"
+      ],
+      "remote-ts": [
+       "10.99.112.0/24"
+      ],
+      "installed-at": 1795899968,
+      "counters": {
+       "bytes-in": 252,
+       "packets-in": 3,
+       "bytes-out": 252,
+       "packets-out": 3
+      }
+     }
+    ]
+   },
+   {
+    "unique-id": "11",
+    "name": "ra_ra",
+    "version": 2,
+    "state": "ESTABLISHED",
+    "local-host": "10.99.0.11",
+    "local-port": 4500,
+    "local-id": "lab1.ra.lab",
+    "remote-host": "10.99.0.12",
+    "remote-port": 4500,
+    "remote-id": "lab2.ra.lab",
+    "remote-vip": [
+     "10.99.130.1"
+    ],
+    "initiator-spi": "a4d44d257f1ca000",
+    "responder-spi": "020b3f692f9c9ab7",
+    "encr-alg": "AES_CBC",
+    "encr-keysize": 256,
+    "integ-alg": "HMAC_SHA2_256_128",
+    "prf-alg": "PRF_HMAC_SHA2_256",
+    "dh-group": "MODP_2048",
+    "established-at": 1795899969,
+    "child-sa": [
+     {
+      "unique-id": "6",
+      "name": "RA-client",
+      "reqid": 2,
+      "state": "INSTALLED",
+      "mode": "TUNNEL",
+      "protocol": "ESP",
+      "spi-in": "cb49bae8",
+      "spi-out": "cfe32c83",
+      "encr-alg": "AES_CBC",
+      "encr-keysize": 256,
+      "integ-alg": "HMAC_SHA2_256_128",
+      "local-ts": [
+       "10.99.131.0/24"
+      ],
+      "remote-ts": [
+       "10.99.130.1/32"
+      ],
+      "installed-at": 1795899969,
+      "counters": {
+       "bytes-in": 168,
+       "packets-in": 2,
+       "bytes-out": 168,
+       "packets-out": 2
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

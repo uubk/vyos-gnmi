@@ -1,0 +1,5 @@
+# Dotfiles hold local credentials (.gnmi-key) and tool state; captures/
+# holds unsanitized router output.
+.*
+bin
+captures

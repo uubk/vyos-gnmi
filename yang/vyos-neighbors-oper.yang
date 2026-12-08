@@ -1,0 +1,40 @@
+module vyos-neighbors-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-neighbors-oper";
+  prefix neighbors-oper;
+
+  description "ARP and IPv6 neighbours of a VyOS router, as it reports them.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container neighbors-oper {
+    config false;
+    list interface {
+      key "name";
+      description "Interfaces that have neighbours";
+      leaf name {
+        type string;
+      }
+      list neighbor {
+        key "address";
+        description "Neighbours by their IP address";
+        leaf address {
+          type string;
+        }
+        leaf family {
+          type string;
+        }
+        leaf lladdr {
+          type string;
+        }
+        leaf router {
+          type boolean;
+        }
+        leaf-list state {
+          type string;
+        }
+      }
+    }
+  }
+}

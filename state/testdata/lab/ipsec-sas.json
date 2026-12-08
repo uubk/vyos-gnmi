@@ -1,0 +1,153 @@
+{
+ "data": {
+  "ShowSaIpsec": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "ra_ra": {
+       "uniqueid": "11",
+       "version": "2",
+       "state": "ESTABLISHED",
+       "local_host": "10.99.0.11",
+       "local_port": "4500",
+       "local_id": "lab1.ra.lab",
+       "local_cert_data": "MIIDADCCAeigAwIBAgIUHMqetfTEWBnLxg3hDKnitCjb+l8wDQYJKoZIhvcNAQELBQAwFjEUMBIGA1UEAwwLdnlvcy1sYWIgQ0EwHhcNMjYxMTI4MTU0NDExWhcNMzYxMTI1MTU0NDExWjAWMRQwEgYDVQQDDAtsYWIxLnJhLmxhYjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAOwkIHHcnQVF3VoKOUkC/UKWfWZRoDnVBsya1bZ0YaIpXPG6i8MYb9ijZQ0IkVA/Z8x+itJEJTAN3uQsOSZpl/4h8uVqEC9T5Ds85VlrTkVj/w1i0NpYxrqSnt/sdcf70wwOEQWpOQVQMf+vPdpP+El3GW1l+aMKZXxfqhsRQWK/aPlu+OJSPMcU2XuPxLgATTgpfJMfVwp7XumamTGcIBO9N3q6FUpd5NiWaA9K1q2ZOmjfprVVcu/ZGA4M7Pp3LGa3ZCpnyNjB4PXypSHnT0Or3C4BFXHlLGXjon+6MaG9sonq9JwdcuZgEEK0vnRmnDQfQT/pzTYPPAYupwHehEECAwEAAaNGMEQwFgYDVR0RBA8wDYILbGFiMS5yYS5sYWIwHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMAsGA1UdDwQEAwIFoDANBgkqhkiG9w0BAQsFAAOCAQEANj6CXzHu011xTo3GKZ1ajVPiDxRJNG8IbBHSyXEbyqpHP5C3PXl0/XRuiSmMzqGEsu1wKSxZgeev26+IHD3ukaeke2dtaO0RbiV5PUBmTQJJFlWK8GphZaIjw07zY7zwhmmF1Hc+pXTfAN4LTQUYSGJXNnWEHtq32m1v7p5DpoafneS7Ab7IgePb4B12aATOwDsQk82DIQOTjl7642Kc6SLfplj9oNYuMnf2+A7ftsFNcktpdbxbSgFbl4BmYJ45QS1tqDYFpYPJP89xcRPkSSUVufiIea/6J9t9/dlXqH7xxlotdoa/LotaES/WEC93g440oO1AAwXmOEUpgF5+2w==",
+       "remote_host": "10.99.0.12",
+       "remote_port": "4500",
+       "remote_id": "lab2.ra.lab",
+       "remote_cert_data": "MIIDADCCAeigAwIBAgIUHMqetfTEWBnLxg3hDKnitCjb+mAwDQYJKoZIhvcNAQELBQAwFjEUMBIGA1UEAwwLdnlvcy1sYWIgQ0EwHhcNMjYxMTI4MTU0NDExWhcNMzYxMTI1MTU0NDExWjAWMRQwEgYDVQQDDAtsYWIyLnJhLmxhYjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBALYbCIU53HuBdolIziU88KiBzenmZ+PmXskPpfMe5j9DhCjw1St2MEmtZKEWtR4GhNa+uXPX2Lmh0XCzXm+069/Xq9I+3tuz9l2mtN4aTjsZunMqRSockucRNZcifj/vFiRTokcp1KYaK54c13sITvJCwxlqriIjKEUKMZYd5SkSeCNYXs56R86RjGeWVSabtXyK3nvIwyZEDQpcXX8CDUF9RCJB1zvJuAn7oZCRsoNlahoqa6q73MVJ5HtjDAGuvI01kXxQzVWdRZOef8ETrIb3aa4qMRQOpZF7vf+1DAA2dYoeQ7SAwCVfJmVRlJgDfh9ntPsaukdhHokg16ye13MCAwEAAaNGMEQwFgYDVR0RBA8wDYILbGFiMi5yYS5sYWIwHQYDVR0lBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMAsGA1UdDwQEAwIFoDANBgkqhkiG9w0BAQsFAAOCAQEAdB2RvfPgaiAIyfMfymidTS3Ni9zOdtDVxoDpVi8OQJu1My3odfitJ9M2F5S273l+1wSpMsdAQzXPn98QhlWAThQ1ZAIruY9MKKp6p1cMeAx3/9oIQFzCeKO3AlQQhtZqKeSVs3WthYIGcQCGDQboiyja8nQJDSRWkeq/tmr66LixlDv0he/pQU5wiwFX6MOfJqWkTRafUUnfGSlNib+FMoQOgE4uAM+K4LAz2xBMZxkOdn5sHK8O/Ukt7flanxtYHh8ZRQJlIvltzExcWLvH5vvL+gYHnAry4RUDxFqQ+fLWQ6lPUEp4IlslC5CBubSHYwj5AZXsOo+cGcPSEf53Vw==",
+       "initiator_spi": "a4d44d257f1ca000",
+       "responder_spi": "020b3f692f9c9ab7",
+       "encr_alg": "AES_CBC",
+       "encr_keysize": "256",
+       "integ_alg": "HMAC_SHA2_256_128",
+       "prf_alg": "PRF_HMAC_SHA2_256",
+       "dh_group": "MODP_2048",
+       "established": "31",
+       "rekey_time": "26649",
+       "remote_vips": [
+        "10.99.130.1"
+       ],
+       "child_sas": {
+        "r_a_client_6": {
+         "name": "RA-client",
+         "uniqueid": "6",
+         "reqid": "2",
+         "state": "INSTALLED",
+         "mode": "TUNNEL",
+         "protocol": "ESP",
+         "spi_in": "cb49bae8",
+         "spi_out": "cfe32c83",
+         "encr_alg": "AES_CBC",
+         "encr_keysize": "256",
+         "integ_alg": "HMAC_SHA2_256_128",
+         "bytes_in": "168",
+         "packets_in": "2",
+         "use_in": "1",
+         "bytes_out": "168",
+         "packets_out": "2",
+         "use_out": "1",
+         "rekey_time": "2917",
+         "life_time": "3569",
+         "install_time": "31",
+         "local_ts": [
+          "10.99.131.0/24"
+         ],
+         "remote_ts": [
+          "10.99.130.1/32"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "lab2": {
+       "uniqueid": "10",
+       "version": "2",
+       "state": "ESTABLISHED",
+       "local_host": "10.99.0.1",
+       "local_port": "4500",
+       "local_id": "10.99.0.1",
+       "remote_host": "10.99.0.2",
+       "remote_port": "4500",
+       "remote_id": "10.99.0.2",
+       "initiator": "yes",
+       "initiator_spi": "11e72d851216daa5",
+       "responder_spi": "15a3b710405e6724",
+       "encr_alg": "AES_CBC",
+       "encr_keysize": "256",
+       "integ_alg": "HMAC_SHA2_256_128",
+       "prf_alg": "PRF_HMAC_SHA2_256",
+       "dh_group": "MODP_2048",
+       "established": "32",
+       "rekey_time": "28427",
+       "child_sas": {
+        "lab2_tunnel_1_5": {
+         "name": "LAB2-tunnel-1",
+         "uniqueid": "5",
+         "reqid": "1",
+         "state": "INSTALLED",
+         "mode": "TUNNEL",
+         "protocol": "ESP",
+         "spi_in": "c989c712",
+         "spi_out": "cd0b63a9",
+         "encr_alg": "AES_CBC",
+         "encr_keysize": "256",
+         "integ_alg": "HMAC_SHA2_256_128",
+         "bytes_in": "252",
+         "packets_in": "3",
+         "use_in": "2",
+         "bytes_out": "252",
+         "packets_out": "3",
+         "use_out": "2",
+         "rekey_time": "2969",
+         "life_time": "3568",
+         "install_time": "32",
+         "local_ts": [
+          "10.99.111.0/24"
+         ],
+         "remote_ts": [
+          "10.99.112.0/24"
+         ]
+        }
+       }
+      }
+     },
+     {
+      "dead": {
+       "uniqueid": "9",
+       "version": "2",
+       "state": "CONNECTING",
+       "local_host": "10.99.0.1",
+       "local_port": "500",
+       "local_id": "%any",
+       "remote_host": "10.99.0.9",
+       "remote_port": "500",
+       "remote_id": "%any",
+       "initiator": "yes",
+       "initiator_spi": "c3f5b682453dca4e",
+       "responder_spi": "0000000000000000",
+       "tasks_active": [
+        "IKE_VENDOR",
+        "IKE_INIT",
+        "IKE_NATD",
+        "IKE_CERT_PRE",
+        "IKE_AUTH",
+        "IKE_CERT_POST",
+        "IKE_CONFIG",
+        "IKE_AUTH_LIFETIME",
+        "IKE_MOBIKE",
+        "IKE_ESTABLISH",
+        "CHILD_CREATE"
+       ],
+       "child_sas": {}
+      }
+     }
+    ]
+   }
+  }
+ }
+}

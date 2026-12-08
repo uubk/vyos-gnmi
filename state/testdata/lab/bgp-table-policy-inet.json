@@ -1,0 +1,130 @@
+{
+ "data": {
+  "ShowBgp": {
+   "success": true,
+   "errors": null,
+   "op_mode_error": null,
+   "data": {
+    "result": [
+     {
+      "valid": true,
+      "bestpath": true,
+      "selection_reason": "First path received",
+      "path_from": "external",
+      "prefix": "10.99.101.0",
+      "prefix_len": 24,
+      "network": "10.99.101.0/24",
+      "version": 1,
+      "metric": 0,
+      "weight": 32768,
+      "peer_id": "(unspec)",
+      "path": "",
+      "origin": "IGP",
+      "nexthops": [
+       {
+        "ip": "0.0.0.0",
+        "hostname": "lab1",
+        "afi": "ipv4",
+        "used": true
+       }
+      ],
+      "route_key": "10.99.101.0/24"
+     },
+     {
+      "valid": true,
+      "bestpath": true,
+      "selection_reason": "Local Pref",
+      "path_from": "external",
+      "prefix": "10.99.102.0",
+      "prefix_len": 24,
+      "network": "10.99.102.0/24",
+      "version": 20,
+      "metric": 0,
+      "loc_prf": 200,
+      "weight": 0,
+      "peer_id": "10.99.0.2",
+      "path": "65002",
+      "origin": "IGP",
+      "nexthops": [
+       {
+        "ip": "10.99.0.2",
+        "hostname": "lab2",
+        "afi": "ipv4",
+        "used": true
+       }
+      ],
+      "route_key": "10.99.102.0/24"
+     },
+     {
+      "valid": true,
+      "path_from": "external",
+      "prefix": "10.99.102.0",
+      "prefix_len": 24,
+      "network": "10.99.102.0/24",
+      "version": 20,
+      "metric": 0,
+      "weight": 0,
+      "peer_id": "fd00:99::2",
+      "path": "65002",
+      "origin": "IGP",
+      "nexthops": [
+       {
+        "ip": "10.99.0.2",
+        "hostname": "lab2",
+        "afi": "ipv4",
+        "used": true
+       }
+      ],
+      "route_key": "10.99.102.0/24"
+     },
+     {
+      "valid": true,
+      "bestpath": true,
+      "selection_reason": "First path received",
+      "path_from": "external",
+      "prefix": "10.99.103.0",
+      "prefix_len": 24,
+      "network": "10.99.103.0/24",
+      "version": 23,
+      "metric": 0,
+      "weight": 0,
+      "peer_id": "fd00:99::2",
+      "path": "65002",
+      "origin": "IGP",
+      "nexthops": [
+       {
+        "ip": "10.99.0.2",
+        "hostname": "lab2",
+        "afi": "ipv4",
+        "used": true
+       }
+      ],
+      "route_key": "10.99.103.0/24"
+     },
+     {
+      "path_from": "external",
+      "prefix": "10.99.103.0",
+      "prefix_len": 24,
+      "network": "10.99.103.0/24",
+      "version": 23,
+      "metric": 0,
+      "loc_prf": 200,
+      "weight": 0,
+      "peer_id": "10.99.0.2",
+      "path": "65002",
+      "origin": "IGP",
+      "nexthops": [
+       {
+        "ip": "10.99.250.1",
+        "hostname": "lab2",
+        "afi": "ipv4",
+        "used": true
+       }
+      ],
+      "route_key": "10.99.103.0/24"
+     }
+    ]
+   }
+  }
+ }
+}

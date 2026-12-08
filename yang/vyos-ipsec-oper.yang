@@ -1,0 +1,245 @@
+module vyos-ipsec-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-ipsec-oper";
+  prefix ipsec-oper;
+
+  import ietf-yang-types { prefix yang; }
+
+  description "IPsec of a VyOS router, as it reports it: the configured connections and the security associations.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container ipsec-oper {
+    config false;
+    list connection {
+      key "name";
+      description "Configured connections; a remote-access profile has ra- before its name";
+      leaf name {
+        type string;
+      }
+      leaf state {
+        type string;
+      }
+      leaf-list remote-address {
+        type string;
+      }
+      leaf local-id {
+        type string;
+      }
+      leaf remote-id {
+        type string;
+      }
+      leaf version {
+        type string;
+      }
+      leaf ppk {
+        type string;
+      }
+      container proposal {
+        leaf cipher {
+          type string;
+        }
+        leaf mode {
+          type string;
+        }
+        leaf key-size {
+          type uint32;
+        }
+        leaf hash {
+          type string;
+        }
+        leaf dh {
+          type string;
+        }
+      }
+      list child {
+        key "name";
+        description "Tunnels of the connection";
+        leaf name {
+          type string;
+        }
+        leaf state {
+          type string;
+        }
+        leaf-list local-ts {
+          type string;
+        }
+        leaf-list remote-ts {
+          type string;
+        }
+        leaf dpd-action {
+          type string;
+        }
+        leaf close-action {
+          type string;
+        }
+        container proposal {
+          leaf cipher {
+            type string;
+          }
+          leaf mode {
+            type string;
+          }
+          leaf key-size {
+            type uint32;
+          }
+          leaf hash {
+            type string;
+          }
+          leaf dh {
+            type string;
+          }
+        }
+      }
+    }
+    list sa {
+      key "unique-id";
+      description "IKE security associations by the number the router gives them; a rekeyed one has a new number";
+      leaf unique-id {
+        type string;
+      }
+      leaf name {
+        description "Name of the connection, in the lower case with _ the router's API writes it in";
+        type string;
+      }
+      leaf version {
+        type uint32;
+      }
+      leaf state {
+        type string;
+      }
+      leaf initiator {
+        type boolean;
+      }
+      leaf local-host {
+        type string;
+      }
+      leaf local-port {
+        type uint32;
+      }
+      leaf local-id {
+        type string;
+      }
+      leaf remote-host {
+        type string;
+      }
+      leaf remote-port {
+        type uint32;
+      }
+      leaf remote-id {
+        type string;
+      }
+      leaf remote-eap-id {
+        type string;
+      }
+      leaf-list remote-vip {
+        type string;
+      }
+      leaf nat-local {
+        type boolean;
+      }
+      leaf nat-remote {
+        type boolean;
+      }
+      leaf nat-fake {
+        type boolean;
+      }
+      leaf nat-any {
+        type boolean;
+      }
+      leaf initiator-spi {
+        type string;
+      }
+      leaf responder-spi {
+        type string;
+      }
+      leaf encr-alg {
+        type string;
+      }
+      leaf encr-keysize {
+        type uint32;
+      }
+      leaf integ-alg {
+        type string;
+      }
+      leaf prf-alg {
+        type string;
+      }
+      leaf dh-group {
+        type string;
+      }
+      leaf established-at {
+        description "When the SA was established, in seconds since the epoch, by the gateway's clock";
+        type uint64;
+      }
+      list child-sa {
+        key "unique-id";
+        description "Child security associations by the number the router gives them";
+        leaf unique-id {
+          type string;
+        }
+        leaf name {
+          type string;
+        }
+        leaf reqid {
+          type uint32;
+        }
+        leaf state {
+          type string;
+        }
+        leaf mode {
+          type string;
+        }
+        leaf protocol {
+          type string;
+        }
+        leaf encap {
+          type boolean;
+        }
+        leaf spi-in {
+          type string;
+        }
+        leaf spi-out {
+          type string;
+        }
+        leaf encr-alg {
+          type string;
+        }
+        leaf encr-keysize {
+          type uint32;
+        }
+        leaf integ-alg {
+          type string;
+        }
+        leaf dh-group {
+          type string;
+        }
+        leaf-list local-ts {
+          type string;
+        }
+        leaf-list remote-ts {
+          type string;
+        }
+        leaf installed-at {
+          description "When the child SA was installed, in seconds since the epoch, by the gateway's clock";
+          type uint64;
+        }
+        container counters {
+          leaf bytes-in {
+            type yang:counter64;
+          }
+          leaf packets-in {
+            type yang:counter64;
+          }
+          leaf bytes-out {
+            type yang:counter64;
+          }
+          leaf packets-out {
+            type yang:counter64;
+          }
+        }
+      }
+    }
+  }
+}
