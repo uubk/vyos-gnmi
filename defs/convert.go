@@ -38,6 +38,28 @@ var validatorBases = map[string]schema.Base{
 
 const validatorNumeric = "numeric"
 
+// The definitions mark no secrets, so leaves are secret by name: those of
+// vyos-1x's python/vyos/utils/strip_config.py at VYOS_1X_COMMIT and the
+// others of the same kind. Certificates and public keys are not secret.
+var (
+	secretNames = map[string]bool{
+		"password": true, "plaintext-password": true, "encrypted-password": true, "passphrase": true,
+		"private-key": true, "shared-secret": true, "shared-secret-key": true, "pre-shared-secret": true,
+		"secret": true, "client-secret": true, "token": true, "ipv6-peer-interface-id-secret": true,
+	}
+	// secretKeyParents are the parents whose leaf "key" is secret; elsewhere
+	// it is a GRE key, a public key or the name of one.
+	secretKeyParents = map[string]bool{
+		"private": true, "shared-secret": true, "static": true, "peer": true, "wep": true,
+		"server": true, "dynamic-author": true, "otp": true, "id": true, "secondary": true,
+	}
+)
+
+func isSecret(path []string) bool {
+	name := path[len(path)-1]
+	return secretNames[name] || name == "key" && len(path) > 1 && secretKeyParents[path[len(path)-2]]
+}
+
 func convert(root *def) (*schema.Node, error) {
 	top := &schema.Node{Name: vyos.Top, Kind: schema.Container}
 	children, err := convertChildren(root, nil)
@@ -81,6 +103,7 @@ func convertChildren(d *def, path []string) ([]*schema.Node, error) {
 				vyos.SetKey(n, key)
 			}
 		case elementLeaf:
+			n.Secret = !c.valueless && isSecret(childPath)
 			switch {
 			case c.valueless:
 				n.Kind = schema.Flag

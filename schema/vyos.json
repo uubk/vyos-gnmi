@@ -702,7 +702,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Password used for authentication"
+          "help": "Password used for authentication",
+          "secret": true
          },
          {
           "name": "username",
@@ -30602,7 +30603,8 @@
             "type": {
              "base": "string"
             },
-            "help": "VRRP password"
+            "help": "VRRP password",
+            "secret": true
            },
            {
             "name": "type",
@@ -31377,7 +31379,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Private key passphrase"
+          "help": "Private key passphrase",
+          "secret": true
          }
         ]
        },
@@ -35062,7 +35065,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Private key passphrase"
+          "help": "Private key passphrase",
+          "secret": true
          }
         ]
        },
@@ -38939,7 +38943,8 @@
             "type": {
              "base": "string"
             },
-            "help": "MACsec static key"
+            "help": "MACsec static key",
+            "secret": true
            },
            {
             "name": "peer",
@@ -38961,7 +38966,8 @@
               "type": {
                "base": "string"
               },
-              "help": "MACsec static key"
+              "help": "MACsec static key",
+              "secret": true
              },
              {
               "name": "mac",
@@ -39018,7 +39024,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Password used for authentication"
+          "help": "Password used for authentication",
+          "secret": true
          },
          {
           "name": "username",
@@ -39953,7 +39960,8 @@
         "type": {
          "base": "string"
         },
-        "help": "Secret key shared with remote end of tunnel"
+        "help": "Secret key shared with remote end of tunnel",
+        "secret": true
        },
        {
         "name": "tls",
@@ -40097,7 +40105,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Password used for authentication"
+          "help": "Password used for authentication",
+          "secret": true
          },
          {
           "name": "username",
@@ -42605,7 +42614,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Password used for authentication"
+          "help": "Password used for authentication",
+          "secret": true
          },
          {
           "name": "username",
@@ -46914,7 +46924,8 @@
         "type": {
          "base": "string"
         },
-        "help": "Base64 encoded private key"
+        "help": "Base64 encoded private key",
+        "secret": true
        },
        {
         "name": "redirect",
@@ -48096,7 +48107,8 @@
             "type": {
              "base": "string"
             },
-            "help": "WEP encryption key"
+            "help": "WEP encryption key",
+            "secret": true
            }
           ]
          },
@@ -48171,7 +48183,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Password used for authentication"
+            "help": "Password used for authentication",
+            "secret": true
            },
            {
             "name": "radius",
@@ -48205,7 +48218,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Shared secret key"
+                "help": "Shared secret key",
+                "secret": true
                },
                {
                 "name": "port",
@@ -49871,7 +49885,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Password used for authentication"
+          "help": "Password used for authentication",
+          "secret": true
          },
          {
           "name": "username",
@@ -53579,7 +53594,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Private key in PEM format"
+          "help": "Private key in PEM format",
+          "secret": true
          },
          {
           "name": "password-protected",
@@ -53701,7 +53717,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Private key in PEM format"
+          "help": "Private key in PEM format",
+          "secret": true
          },
          {
           "name": "password-protected",
@@ -53757,7 +53774,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Private key in PEM format"
+          "help": "Private key in PEM format",
+          "secret": true
          },
          {
           "name": "password-protected",
@@ -53806,7 +53824,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Private key in PEM format"
+          "help": "Private key in PEM format",
+          "secret": true
          },
          {
           "name": "password-protected",
@@ -53867,7 +53886,8 @@
           "type": {
            "base": "string"
           },
-          "help": "OpenVPN shared secret key data"
+          "help": "OpenVPN shared secret key data",
+          "secret": true
          },
          {
           "name": "version",
@@ -65939,7 +65959,8 @@
           "type": {
            "base": "string"
           },
-          "help": "BGP MD5 password"
+          "help": "BGP MD5 password",
+          "secret": true
          },
          {
           "name": "path-attribute",
@@ -69456,7 +69477,8 @@
           "type": {
            "base": "string"
           },
-          "help": "BGP MD5 password"
+          "help": "BGP MD5 password",
+          "secret": true
          },
          {
           "name": "path-attribute",
@@ -70076,7 +70098,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Plain-text authentication type"
+          "help": "Plain-text authentication type",
+          "secret": true
          }
         ]
        },
@@ -70300,7 +70323,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Plain-text authentication type"
+          "help": "Plain-text authentication type",
+          "secret": true
          }
         ]
        },
@@ -70932,7 +70956,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Plain-text authentication type"
+            "help": "Plain-text authentication type",
+            "secret": true
            }
           ]
          },
@@ -73070,7 +73095,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Neighbor password"
+            "help": "Neighbor password",
+            "secret": true
            },
            {
             "name": "session-holdtime",
@@ -73459,7 +73485,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Use plain text password"
+            "help": "Use plain text password",
+            "secret": true
            }
           ]
          },
@@ -73593,7 +73620,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Use plain text password"
+              "help": "Use plain text password",
+              "secret": true
              }
             ]
            },
@@ -74012,7 +74040,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Plain text password"
+              "help": "Plain text password",
+              "secret": true
              }
             ]
            },
@@ -74448,7 +74477,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Plain text password"
+            "help": "Plain text password",
+            "secret": true
            }
           ]
          },
@@ -77379,7 +77409,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Authentication password"
+              "help": "Authentication password",
+              "secret": true
              }
             ]
            },
@@ -77390,7 +77421,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Plain text password"
+            "help": "Plain text password",
+            "secret": true
            }
           ]
          },
@@ -84545,7 +84577,8 @@
           "type": {
            "base": "string"
           },
-          "help": "HTTP API key"
+          "help": "HTTP API key",
+          "secret": true
          },
          {
           "name": "port",
@@ -86094,7 +86127,8 @@
             "type": {
              "base": "string"
             },
-            "help": "TSIG key secret (base64-encoded)"
+            "help": "TSIG key secret (base64-encoded)",
+            "secret": true
            }
           ]
          },
@@ -89005,7 +89039,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Password used for authentication"
+            "help": "Password used for authentication",
+            "secret": true
            },
            {
             "name": "protocol",
@@ -90391,7 +90426,8 @@
               "type": {
                "base": "string"
               },
-              "help": "HTTP API plaintext key"
+              "help": "HTTP API plaintext key",
+              "secret": true
              }
             ]
            }
@@ -90781,7 +90817,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret for Dynamic Authorization Extension server"
+              "help": "Shared secret for Dynamic Authorization Extension server",
+              "secret": true
              },
              {
               "name": "port",
@@ -90977,7 +91014,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret key"
+              "help": "Shared secret key",
+              "secret": true
              },
              {
               "name": "port",
@@ -92344,7 +92382,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Application client secret"
+              "help": "Application client secret",
+              "secret": true
              },
              {
               "name": "tenant-id",
@@ -92452,7 +92491,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Authentication token for InfluxDB v2"
+              "help": "Authentication token for InfluxDB v2",
+              "secret": true
              }
             ]
            },
@@ -92553,7 +92593,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Password used for authentication"
+              "help": "Password used for authentication",
+              "secret": true
              },
              {
               "name": "username",
@@ -92630,7 +92671,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Authentication password"
+              "help": "Authentication password",
+              "secret": true
              },
              {
               "name": "username",
@@ -92728,7 +92770,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Authorization token"
+              "help": "Authorization token",
+              "secret": true
              }
             ]
            },
@@ -92797,7 +92840,8 @@
               "type": {
                "base": "string"
               },
-              "help": "pre-shared secret key"
+              "help": "pre-shared secret key",
+              "secret": true
              }
             ]
            }
@@ -93433,7 +93477,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Password for authentication"
+              "help": "Password for authentication",
+              "secret": true
              },
              {
               "name": "rate-limit",
@@ -93591,7 +93636,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret for Dynamic Authorization Extension server"
+              "help": "Shared secret for Dynamic Authorization Extension server",
+              "secret": true
              },
              {
               "name": "port",
@@ -93787,7 +93833,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret key"
+              "help": "Shared secret key",
+              "secret": true
              },
              {
               "name": "port",
@@ -94252,7 +94299,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)"
+          "help": "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)",
+          "secret": true
          },
          {
           "name": "lcp-echo-failure",
@@ -95198,7 +95246,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Defines the encrypted key for authentication"
+              "help": "Defines the encrypted key for authentication",
+              "secret": true
              },
              {
               "name": "plaintext-password",
@@ -95207,7 +95256,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Defines the clear text key for authentication"
+              "help": "Defines the clear text key for authentication",
+              "secret": true
              },
              {
               "name": "type",
@@ -95254,7 +95304,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Defines the encrypted key for privacy protocol"
+              "help": "Defines the encrypted key for privacy protocol",
+              "secret": true
              },
              {
               "name": "plaintext-password",
@@ -95263,7 +95314,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Defines the clear text key for privacy protocol"
+              "help": "Defines the clear text key for privacy protocol",
+              "secret": true
              },
              {
               "name": "type",
@@ -95340,7 +95392,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Defines the encrypted key for authentication"
+              "help": "Defines the encrypted key for authentication",
+              "secret": true
              },
              {
               "name": "plaintext-password",
@@ -95349,7 +95402,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Defines the clear text key for authentication"
+              "help": "Defines the clear text key for authentication",
+              "secret": true
              },
              {
               "name": "type",
@@ -95403,7 +95457,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Defines the encrypted key for privacy protocol"
+              "help": "Defines the encrypted key for privacy protocol",
+              "secret": true
              },
              {
               "name": "plaintext-password",
@@ -95412,7 +95467,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Defines the clear text key for privacy protocol"
+              "help": "Defines the clear text key for privacy protocol",
+              "secret": true
              },
              {
               "name": "type",
@@ -95949,7 +96005,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Password for the protocol negotiations"
+            "help": "Password for the protocol negotiations",
+            "secret": true
            },
            {
             "name": "username",
@@ -96005,7 +96062,8 @@
             "type": {
              "base": "string"
             },
-            "help": "pre-shared secret key"
+            "help": "pre-shared secret key",
+            "secret": true
            }
           ]
          },
@@ -96177,7 +96235,8 @@
             "type": {
              "base": "string"
             },
-            "help": "pre-shared secret key"
+            "help": "pre-shared secret key",
+            "secret": true
            }
           ]
          },
@@ -96509,7 +96568,8 @@
             "type": {
              "base": "string"
             },
-            "help": "LDAP password to bind with"
+            "help": "LDAP password to bind with",
+            "secret": true
            },
            {
             "name": "persistent-connection",
@@ -97347,7 +97407,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password used for authentication"
+                "help": "Password used for authentication",
+                "secret": true
                },
                {
                 "name": "username",
@@ -97414,7 +97475,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password used for authentication"
+                "help": "Password used for authentication",
+                "secret": true
                },
                {
                 "name": "username",
@@ -97481,7 +97543,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password used for authentication"
+                "help": "Password used for authentication",
+                "secret": true
                },
                {
                 "name": "username",
@@ -97563,7 +97626,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password used for authentication"
+                "help": "Password used for authentication",
+                "secret": true
                },
                {
                 "name": "username",
@@ -97630,7 +97694,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password used for authentication"
+                "help": "Password used for authentication",
+                "secret": true
                },
                {
                 "name": "username",
@@ -97697,7 +97762,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password used for authentication"
+                "help": "Password used for authentication",
+                "secret": true
                },
                {
                 "name": "username",
@@ -97764,7 +97830,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password used for authentication"
+                "help": "Password used for authentication",
+                "secret": true
                },
                {
                 "name": "username",
@@ -97831,7 +97898,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password used for authentication"
+                "help": "Password used for authentication",
+                "secret": true
                },
                {
                 "name": "username",
@@ -100251,7 +100319,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Shared secret key"
+            "help": "Shared secret key",
+            "secret": true
            },
            {
             "name": "port",
@@ -100363,7 +100432,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Shared secret key"
+            "help": "Shared secret key",
+            "secret": true
            },
            {
             "name": "port",
@@ -100455,7 +100525,8 @@
              "base": "string"
             },
             "help": "Encrypted password",
-            "default": "!"
+            "default": "!",
+            "secret": true
            },
            {
             "name": "otp",
@@ -100470,7 +100541,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Key/secret the token algorithm (see RFC4226)"
+              "help": "Key/secret the token algorithm (see RFC4226)",
+              "secret": true
              },
              {
               "name": "rate-limit",
@@ -100529,7 +100601,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Plaintext password used for encryption"
+            "help": "Plaintext password used for encryption",
+            "secret": true
            },
            {
             "name": "principal",
@@ -101129,7 +101202,8 @@
         "type": {
          "base": "string"
         },
-        "help": "Password used for authentication"
+        "help": "Password used for authentication",
+        "secret": true
        },
        {
         "name": "port",
@@ -102027,7 +102101,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Post-quantum preshared secret key"
+            "help": "Post-quantum preshared secret key",
+            "secret": true
            },
            {
             "name": "secret-type",
@@ -102078,7 +102153,8 @@
             "type": {
              "base": "string"
             },
-            "help": "IKE pre-shared secret key"
+            "help": "IKE pre-shared secret key",
+            "secret": true
            },
            {
             "name": "secret-type",
@@ -102810,7 +102886,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Pre-shared secret key"
+            "help": "Pre-shared secret key",
+            "secret": true
            }
           ]
          },
@@ -102943,7 +103020,8 @@
                   "type": {
                    "base": "string"
                   },
-                  "help": "Password used for authentication"
+                  "help": "Password used for authentication",
+                  "secret": true
                  }
                 ]
                }
@@ -102979,7 +103057,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Pre-shared secret key"
+              "help": "Pre-shared secret key",
+              "secret": true
              },
              {
               "name": "server-mode",
@@ -103026,7 +103105,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Private key passphrase"
+                "help": "Private key passphrase",
+                "secret": true
                }
               ]
              }
@@ -103325,7 +103405,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret key"
+              "help": "Shared secret key",
+              "secret": true
              },
              {
               "name": "port",
@@ -103462,7 +103543,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Local private key passphrase"
+                "help": "Local private key passphrase",
+                "secret": true
                },
                {
                 "name": "remote-key",
@@ -103512,7 +103594,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Private key passphrase"
+                "help": "Private key passphrase",
+                "secret": true
                }
               ]
              }
@@ -103897,7 +103980,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password for authentication"
+                "help": "Password for authentication",
+                "secret": true
                },
                {
                 "name": "rate-limit",
@@ -104046,7 +104130,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Shared secret for Dynamic Authorization Extension server"
+                "help": "Shared secret for Dynamic Authorization Extension server",
+                "secret": true
                },
                {
                 "name": "port",
@@ -104242,7 +104327,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Shared secret key"
+                "help": "Shared secret key",
+                "secret": true
                },
                {
                 "name": "port",
@@ -104503,7 +104589,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Pre-shared secret key"
+              "help": "Pre-shared secret key",
+              "secret": true
              },
              {
               "name": "x509",
@@ -104536,7 +104623,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Private key passphrase"
+                "help": "Private key passphrase",
+                "secret": true
                }
               ]
              }
@@ -104651,7 +104739,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Tunnel password used to authenticate the client (LAC)"
+            "help": "Tunnel password used to authenticate the client (LAC)",
+            "secret": true
            }
           ]
          },
@@ -104811,7 +104900,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)"
+            "help": "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)",
+            "secret": true
            },
            {
             "name": "lcp-echo-failure",
@@ -105002,7 +105092,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret key"
+              "help": "Shared secret key",
+              "secret": true
              },
              {
               "name": "port",
@@ -105134,7 +105225,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Token Key Secret key for the token algorithm (see RFC 4226)"
+                "help": "Token Key Secret key for the token algorithm (see RFC 4226)",
+                "secret": true
                },
                {
                 "name": "otp-length",
@@ -105175,7 +105267,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Password used for authentication"
+              "help": "Password used for authentication",
+              "secret": true
              }
             ]
            }
@@ -105261,7 +105354,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret key"
+              "help": "Shared secret key",
+              "secret": true
              },
              {
               "name": "port",
@@ -105522,7 +105616,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Private key passphrase"
+          "help": "Private key passphrase",
+          "secret": true
          }
         ]
        },
@@ -105582,7 +105677,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Password for authentication"
+                "help": "Password for authentication",
+                "secret": true
                },
                {
                 "name": "rate-limit",
@@ -105731,7 +105827,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Shared secret for Dynamic Authorization Extension server"
+                "help": "Shared secret for Dynamic Authorization Extension server",
+                "secret": true
                },
                {
                 "name": "port",
@@ -105927,7 +106024,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Shared secret key"
+                "help": "Shared secret key",
+                "secret": true
                },
                {
                 "name": "port",
@@ -106347,7 +106445,8 @@
             "type": {
              "base": "string"
             },
-            "help": "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)"
+            "help": "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)",
+            "secret": true
            },
            {
             "name": "lcp-echo-failure",
@@ -106524,7 +106623,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Password for authentication"
+              "help": "Password for authentication",
+              "secret": true
              },
              {
               "name": "rate-limit",
@@ -106673,7 +106773,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret for Dynamic Authorization Extension server"
+              "help": "Shared secret for Dynamic Authorization Extension server",
+              "secret": true
              },
              {
               "name": "port",
@@ -106869,7 +106970,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Shared secret key"
+              "help": "Shared secret key",
+              "secret": true
              },
              {
               "name": "port",
@@ -107305,7 +107407,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)"
+          "help": "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)",
+          "secret": true
          },
          {
           "name": "lcp-echo-failure",
@@ -115358,7 +115461,8 @@
               "type": {
                "base": "string"
               },
-              "help": "BGP MD5 password"
+              "help": "BGP MD5 password",
+              "secret": true
              },
              {
               "name": "path-attribute",
@@ -118843,7 +118947,8 @@
               "type": {
                "base": "string"
               },
-              "help": "BGP MD5 password"
+              "help": "BGP MD5 password",
+              "secret": true
              },
              {
               "name": "path-attribute",
@@ -119385,7 +119490,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Plain-text authentication type"
+              "help": "Plain-text authentication type",
+              "secret": true
              }
             ]
            },
@@ -119609,7 +119715,8 @@
               "type": {
                "base": "string"
               },
-              "help": "Plain-text authentication type"
+              "help": "Plain-text authentication type",
+              "secret": true
              }
             ]
            },
@@ -120241,7 +120348,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Plain-text authentication type"
+                "help": "Plain-text authentication type",
+                "secret": true
                }
               ]
              },
@@ -122254,7 +122362,8 @@
                   "type": {
                    "base": "string"
                   },
-                  "help": "Plain text password"
+                  "help": "Plain text password",
+                  "secret": true
                  }
                 ]
                },
@@ -122690,7 +122799,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "Plain text password"
+                "help": "Plain text password",
+                "secret": true
                }
               ]
              },
@@ -126035,7 +126145,8 @@
                 "type": {
                  "base": "string"
                 },
-                "help": "TSIG key secret (base64-encoded)"
+                "help": "TSIG key secret (base64-encoded)",
+                "secret": true
                }
               ]
              },

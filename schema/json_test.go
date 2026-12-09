@@ -18,6 +18,7 @@ func sample() *vyos.Config {
 				{Name: "address", NativeName: "address", Kind: schema.LeafList, Type: schema.Type{Base: schema.IPPrefix}},
 				{Name: "bytes", NativeName: "bytes", Kind: schema.Leaf, Type: schema.Type{Base: schema.Counter64}},
 				{Name: "duplex", NativeName: "duplex", Kind: schema.Leaf, Type: schema.Type{Base: schema.Enum, Enum: []string{"auto", "full"}}, Defaults: []string{"auto"}},
+				{Name: "key", NativeName: "key", Kind: schema.Leaf, Secret: true},
 				{Name: "mac", NativeName: "mac", Kind: schema.Leaf, Type: schema.Type{Base: schema.MACAddress}},
 				{Name: "mtu", NativeName: "mtu", Kind: schema.Leaf, Type: schema.Type{Base: schema.Uint32, Ranges: []schema.Range{{Min: 68, Max: 16000}}}, Defaults: []string{"1500"}},
 				{Name: "up", NativeName: "up", Kind: schema.Leaf, Type: schema.Type{Base: schema.Boolean}},

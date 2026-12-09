@@ -36,6 +36,7 @@ type jsonNode struct {
 	Type     *jsonType   `json:"type,omitempty"`
 	Help     string      `json:"help,omitempty"`
 	Default  string      `json:"default,omitempty"`
+	Secret   bool        `json:"secret,omitempty"`
 	Children []*jsonNode `json:"children,omitempty"`
 }
 
@@ -58,7 +59,7 @@ func (s *Config) Write(w io.Writer) error {
 }
 
 func toJSON(n *schema.Node) *jsonNode {
-	j := &jsonNode{Name: n.Name, VyOS: n.NativeName, Kind: kindNames[n.Kind], Help: n.Help}
+	j := &jsonNode{Name: n.Name, VyOS: n.NativeName, Kind: kindNames[n.Kind], Help: n.Help, Secret: n.Secret}
 	if len(n.Keys) > 0 {
 		j.Key = n.Keys[0]
 	}
@@ -94,7 +95,7 @@ func Read(r io.Reader) (*Config, error) {
 }
 
 func fromJSON(j *jsonNode) (*schema.Node, error) {
-	n := &schema.Node{Name: j.Name, NativeName: j.VyOS, Help: j.Help}
+	n := &schema.Node{Name: j.Name, NativeName: j.VyOS, Help: j.Help, Secret: j.Secret}
 	if j.Key != "" {
 		SetKey(n, j.Key)
 	}

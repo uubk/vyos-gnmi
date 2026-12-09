@@ -406,8 +406,6 @@ on 2026.11.26-0016-rolling.
 
 ## Schema
 
-- The generated YANG modules declare the kit's `secret` extension; the
-  VyOS models do not use it.
 - When VyOS defines a node more than once, the first definition's
   constraints decide the type. If a later one widens them, the type is
   narrower than the router's and such a value is left out as unknown.
