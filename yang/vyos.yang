@@ -374,6 +374,7 @@ module vyos {
           description "Authentication settings";
           presence "Configured.";
           leaf password {
+            vyos:secret;
             description "Password used for authentication";
             type string;
           }
@@ -17897,6 +17898,7 @@ module vyos {
             description "VRRP authentication";
             presence "Configured.";
             leaf password {
+              vyos:secret;
               description "VRRP password";
               type string;
             }
@@ -18268,6 +18270,7 @@ module vyos {
             type string;
           }
           leaf passphrase {
+            vyos:secret;
             description "Private key passphrase";
             type string;
           }
@@ -20120,6 +20123,7 @@ module vyos {
             type string;
           }
           leaf passphrase {
+            vyos:secret;
             description "Private key passphrase";
             type string;
           }
@@ -21992,6 +21996,7 @@ module vyos {
             description "Use static keys for MACsec [static Secure Authentication Key (SAK) mode]";
             presence "Configured.";
             leaf key {
+              vyos:secret;
               description "MACsec static key";
               type string;
             }
@@ -22006,6 +22011,7 @@ module vyos {
                 type empty;
               }
               leaf key {
+                vyos:secret;
                 description "MACsec static key";
                 type string;
               }
@@ -22035,6 +22041,7 @@ module vyos {
           description "Authentication settings";
           presence "Configured.";
           leaf password {
+            vyos:secret;
             description "Password used for authentication";
             type string;
           }
@@ -22510,6 +22517,7 @@ module vyos {
           }
         }
         leaf shared-secret-key {
+          vyos:secret;
           description "Secret key shared with remote end of tunnel";
           type string;
         }
@@ -22584,6 +22592,7 @@ module vyos {
           description "Authentication settings";
           presence "Configured.";
           leaf password {
+            vyos:secret;
             description "Password used for authentication";
             type string;
           }
@@ -23852,6 +23861,7 @@ module vyos {
           description "Authentication settings";
           presence "Configured.";
           leaf password {
+            vyos:secret;
             description "Password used for authentication";
             type string;
           }
@@ -26008,6 +26018,7 @@ module vyos {
           type uint32 { range "1..65535"; }
         }
         leaf private-key {
+          vyos:secret;
           description "Base64 encoded private key";
           type string;
         }
@@ -26602,6 +26613,7 @@ module vyos {
             description "Wired Equivalent Privacy (WEP) parameters";
             presence "Configured.";
             leaf-list key {
+              vyos:secret;
               description "WEP encryption key";
               type string;
               ordered-by user;
@@ -26647,6 +26659,7 @@ module vyos {
               default "wpa+wpa2";
             }
             leaf password {
+              vyos:secret;
               description "Password used for authentication";
               type string;
             }
@@ -26668,6 +26681,7 @@ module vyos {
                   type empty;
                 }
                 leaf key {
+                  vyos:secret;
                   description "Shared secret key";
                   type string;
                 }
@@ -27516,6 +27530,7 @@ module vyos {
           description "Authentication settings";
           presence "Configured.";
           leaf password {
+            vyos:secret;
             description "Password used for authentication";
             type string;
           }
@@ -29388,6 +29403,7 @@ module vyos {
           description "CA private key in PEM format";
           presence "Configured.";
           leaf key {
+            vyos:secret;
             description "Private key in PEM format";
             type string;
           }
@@ -29454,6 +29470,7 @@ module vyos {
           description "Certificate private key";
           presence "Configured.";
           leaf key {
+            vyos:secret;
             description "Private key in PEM format";
             type string;
           }
@@ -29488,6 +29505,7 @@ module vyos {
           description "Private key";
           presence "Configured.";
           leaf key {
+            vyos:secret;
             description "Private key in PEM format";
             type string;
           }
@@ -29515,6 +29533,7 @@ module vyos {
           description "Private key";
           presence "Configured.";
           leaf key {
+            vyos:secret;
             description "Private key in PEM format";
             type string;
           }
@@ -29548,6 +29567,7 @@ module vyos {
             type string;
           }
           leaf key {
+            vyos:secret;
             description "OpenVPN shared secret key data";
             type string;
           }
@@ -35842,6 +35862,7 @@ module vyos {
             type empty;
           }
           leaf password {
+            vyos:secret;
             description "BGP MD5 password";
             type string;
           }
@@ -37480,6 +37501,7 @@ module vyos {
             type empty;
           }
           leaf password {
+            vyos:secret;
             description "BGP MD5 password";
             type string;
           }
@@ -37769,6 +37791,7 @@ module vyos {
             type string;
           }
           leaf plaintext-password {
+            vyos:secret;
             description "Plain-text authentication type";
             type string;
           }
@@ -37869,6 +37892,7 @@ module vyos {
             type string;
           }
           leaf plaintext-password {
+            vyos:secret;
             description "Plain-text authentication type";
             type string;
           }
@@ -38205,6 +38229,7 @@ module vyos {
               type string;
             }
             leaf plaintext-password {
+              vyos:secret;
               description "Plain-text authentication type";
               type string;
             }
@@ -39038,6 +39063,7 @@ module vyos {
               type string;
             }
             leaf password {
+              vyos:secret;
               description "Neighbor password";
               type string;
             }
@@ -39222,6 +39248,7 @@ module vyos {
               type string;
             }
             leaf plaintext-password {
+              vyos:secret;
               description "Use plain text password";
               type string;
             }
@@ -39276,6 +39303,7 @@ module vyos {
                 type string;
               }
               leaf plaintext-password {
+                vyos:secret;
                 description "Use plain text password";
                 type string;
               }
@@ -39473,6 +39501,7 @@ module vyos {
                 type empty;
               }
               leaf plaintext-password {
+                vyos:secret;
                 description "Plain text password";
                 type string;
               }
@@ -39653,6 +39682,7 @@ module vyos {
               type empty;
             }
             leaf plaintext-password {
+              vyos:secret;
               description "Plain text password";
               type string;
             }
@@ -40832,11 +40862,13 @@ module vyos {
                 type string;
               }
               leaf password {
+                vyos:secret;
                 description "Authentication password";
                 type string;
               }
             }
             leaf plaintext-password {
+              vyos:secret;
               description "Plain text password";
               type string;
             }
@@ -43961,6 +43993,7 @@ module vyos {
             type string;
           }
           leaf key {
+            vyos:secret;
             description "HTTP API key";
             type string;
           }
@@ -44795,6 +44828,7 @@ module vyos {
               }
             }
             leaf secret {
+              vyos:secret;
               description "TSIG key secret (base64-encoded)";
               type string;
             }
@@ -46176,6 +46210,7 @@ module vyos {
               type string;
             }
             leaf password {
+              vyos:secret;
               description "Password used for authentication";
               type string;
             }
@@ -46843,6 +46878,7 @@ module vyos {
                 type string;
               }
               leaf key {
+                vyos:secret;
                 description "HTTP API plaintext key";
                 type string;
               }
@@ -47012,6 +47048,7 @@ module vyos {
               description "Dynamic Authorization Extension/Change of Authorization server";
               presence "Configured.";
               leaf key {
+                vyos:secret;
                 description "Shared secret for Dynamic Authorization Extension server";
                 type string;
               }
@@ -47105,6 +47142,7 @@ module vyos {
                 default "0";
               }
               leaf key {
+                vyos:secret;
                 description "Shared secret key";
                 type string;
               }
@@ -47773,6 +47811,7 @@ module vyos {
                 type string;
               }
               leaf client-secret {
+                vyos:secret;
                 description "Application client secret";
                 type string;
               }
@@ -47828,6 +47867,7 @@ module vyos {
                 type string;
               }
               leaf token {
+                vyos:secret;
                 description "Authentication token for InfluxDB v2";
                 type string;
               }
@@ -47874,6 +47914,7 @@ module vyos {
               description "HTTP basic authentication parameters";
               presence "Configured.";
               leaf password {
+                vyos:secret;
                 description "Password used for authentication";
                 type string;
               }
@@ -47908,6 +47949,7 @@ module vyos {
               description "HTTP basic authentication parameters";
               presence "Configured.";
               leaf password {
+                vyos:secret;
                 description "Authentication password";
                 type string;
               }
@@ -47954,6 +47996,7 @@ module vyos {
                 type empty;
               }
               leaf token {
+                vyos:secret;
                 description "Authorization token";
                 type string;
               }
@@ -47986,6 +48029,7 @@ module vyos {
                 type string;
               }
               leaf secret {
+                vyos:secret;
                 description "pre-shared secret key";
                 type string;
               }
@@ -48297,6 +48341,7 @@ module vyos {
                 type empty;
               }
               leaf password {
+                vyos:secret;
                 description "Password for authentication";
                 type string;
               }
@@ -48362,6 +48407,7 @@ module vyos {
               description "Dynamic Authorization Extension/Change of Authorization server";
               presence "Configured.";
               leaf key {
+                vyos:secret;
                 description "Shared secret for Dynamic Authorization Extension server";
                 type string;
               }
@@ -48455,6 +48501,7 @@ module vyos {
                 default "0";
               }
               leaf key {
+                vyos:secret;
                 description "Shared secret key";
                 type string;
               }
@@ -48674,6 +48721,7 @@ module vyos {
             type string;
           }
           leaf ipv6-peer-interface-id-secret {
+            vyos:secret;
             description "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)";
             type string;
           }
@@ -49145,10 +49193,12 @@ module vyos {
               description "Defines the privacy";
               presence "Configured.";
               leaf encrypted-password {
+                vyos:secret;
                 description "Defines the encrypted key for authentication";
                 type string;
               }
               leaf plaintext-password {
+                vyos:secret;
                 description "Defines the clear text key for authentication";
                 type string;
               }
@@ -49170,10 +49220,12 @@ module vyos {
               description "Defines the privacy";
               presence "Configured.";
               leaf encrypted-password {
+                vyos:secret;
                 description "Defines the encrypted key for privacy protocol";
                 type string;
               }
               leaf plaintext-password {
+                vyos:secret;
                 description "Defines the clear text key for privacy protocol";
                 type string;
               }
@@ -49217,10 +49269,12 @@ module vyos {
               description "Specifies the auth";
               presence "Configured.";
               leaf encrypted-password {
+                vyos:secret;
                 description "Defines the encrypted key for authentication";
                 type string;
               }
               leaf plaintext-password {
+                vyos:secret;
                 description "Defines the clear text key for authentication";
                 type string;
               }
@@ -49249,10 +49303,12 @@ module vyos {
               description "Defines the privacy";
               presence "Configured.";
               leaf encrypted-password {
+                vyos:secret;
                 description "Defines the encrypted key for privacy protocol";
                 type string;
               }
               leaf plaintext-password {
+                vyos:secret;
                 description "Defines the clear text key for privacy protocol";
                 type string;
               }
@@ -49508,6 +49564,7 @@ module vyos {
               }
             }
             leaf password {
+              vyos:secret;
               description "Password for the protocol negotiations";
               type string;
             }
@@ -49541,6 +49598,7 @@ module vyos {
               type string;
             }
             leaf secret {
+              vyos:secret;
               description "pre-shared secret key";
               type string;
             }
@@ -49630,6 +49688,7 @@ module vyos {
               type string;
             }
             leaf secret {
+              vyos:secret;
               description "pre-shared secret key";
               type string;
             }
@@ -49809,6 +49868,7 @@ module vyos {
               type string;
             }
             leaf password {
+              vyos:secret;
               description "LDAP password to bind with";
               type string;
             }
@@ -50204,6 +50264,7 @@ module vyos {
                 description "Authentication settings for remote server";
                 presence "Configured.";
                 leaf password {
+                  vyos:secret;
                   description "Password used for authentication";
                   type string;
                 }
@@ -50232,6 +50293,7 @@ module vyos {
                 description "Authentication settings for remote server";
                 presence "Configured.";
                 leaf password {
+                  vyos:secret;
                   description "Password used for authentication";
                   type string;
                 }
@@ -50260,6 +50322,7 @@ module vyos {
                 description "Authentication settings for remote server";
                 presence "Configured.";
                 leaf password {
+                  vyos:secret;
                   description "Password used for authentication";
                   type string;
                 }
@@ -50297,6 +50360,7 @@ module vyos {
                 description "Authentication settings for remote server";
                 presence "Configured.";
                 leaf password {
+                  vyos:secret;
                   description "Password used for authentication";
                   type string;
                 }
@@ -50325,6 +50389,7 @@ module vyos {
                 description "Authentication settings for remote server";
                 presence "Configured.";
                 leaf password {
+                  vyos:secret;
                   description "Password used for authentication";
                   type string;
                 }
@@ -50353,6 +50418,7 @@ module vyos {
                 description "Authentication settings for remote server";
                 presence "Configured.";
                 leaf password {
+                  vyos:secret;
                   description "Password used for authentication";
                   type string;
                 }
@@ -50381,6 +50447,7 @@ module vyos {
                 description "Authentication settings for remote server";
                 presence "Configured.";
                 leaf password {
+                  vyos:secret;
                   description "Password used for authentication";
                   type string;
                 }
@@ -50409,6 +50476,7 @@ module vyos {
                 description "Authentication settings for remote server";
                 presence "Configured.";
                 leaf password {
+                  vyos:secret;
                   description "Password used for authentication";
                   type string;
                 }
@@ -51574,6 +51642,7 @@ module vyos {
               type empty;
             }
             leaf key {
+              vyos:secret;
               description "Shared secret key";
               type string;
             }
@@ -51625,6 +51694,7 @@ module vyos {
               type empty;
             }
             leaf key {
+              vyos:secret;
               description "Shared secret key";
               type string;
             }
@@ -51662,6 +51732,7 @@ module vyos {
             description "Authentication settings";
             presence "Configured.";
             leaf encrypted-password {
+              vyos:secret;
               description "Encrypted password";
               type string;
               default "!";
@@ -51670,6 +51741,7 @@ module vyos {
               description "One-Time-Pad (two-factor) authentication parameters";
               presence "Configured.";
               leaf key {
+                vyos:secret;
                 description "Key/secret the token algorithm (see RFC4226)";
                 type string;
               }
@@ -51690,6 +51762,7 @@ module vyos {
               }
             }
             leaf plaintext-password {
+              vyos:secret;
               description "Plaintext password used for encryption";
               type string;
             }
@@ -51997,6 +52070,7 @@ module vyos {
         description "Sets a proxy for system wide use";
         presence "Configured.";
         leaf password {
+          vyos:secret;
           description "Password used for authentication";
           type string;
         }
@@ -52541,6 +52615,7 @@ module vyos {
               ordered-by user;
             }
             leaf secret {
+              vyos:secret;
               description "Post-quantum preshared secret key";
               type string;
             }
@@ -52571,6 +52646,7 @@ module vyos {
               ordered-by user;
             }
             leaf secret {
+              vyos:secret;
               description "IKE pre-shared secret key";
               type string;
             }
@@ -53051,6 +53127,7 @@ module vyos {
               type string;
             }
             leaf pre-shared-secret {
+              vyos:secret;
               description "Pre-shared secret key";
               type string;
             }
@@ -53126,6 +53203,7 @@ module vyos {
                     type empty;
                   }
                   leaf password {
+                    vyos:secret;
                     description "Password used for authentication";
                     type string;
                   }
@@ -53144,6 +53222,7 @@ module vyos {
                 }
               }
               leaf pre-shared-secret {
+                vyos:secret;
                 description "Pre-shared secret key";
                 type string;
               }
@@ -53168,6 +53247,7 @@ module vyos {
                   type string;
                 }
                 leaf passphrase {
+                  vyos:secret;
                   description "Private key passphrase";
                   type string;
                 }
@@ -53314,6 +53394,7 @@ module vyos {
                 type empty;
               }
               leaf key {
+                vyos:secret;
                 description "Shared secret key";
                 type string;
               }
@@ -53379,6 +53460,7 @@ module vyos {
                   type string;
                 }
                 leaf passphrase {
+                  vyos:secret;
                   description "Local private key passphrase";
                   type string;
                 }
@@ -53404,6 +53486,7 @@ module vyos {
                   type string;
                 }
                 leaf passphrase {
+                  vyos:secret;
                   description "Private key passphrase";
                   type string;
                 }
@@ -53595,6 +53678,7 @@ module vyos {
                   type empty;
                 }
                 leaf password {
+                  vyos:secret;
                   description "Password for authentication";
                   type string;
                 }
@@ -53656,6 +53740,7 @@ module vyos {
                 description "Dynamic Authorization Extension/Change of Authorization server";
                 presence "Configured.";
                 leaf key {
+                  vyos:secret;
                   description "Shared secret for Dynamic Authorization Extension server";
                   type string;
                 }
@@ -53749,6 +53834,7 @@ module vyos {
                   default "0";
                 }
                 leaf key {
+                  vyos:secret;
                   description "Shared secret key";
                   type string;
                 }
@@ -53869,6 +53955,7 @@ module vyos {
                 }
               }
               leaf pre-shared-secret {
+                vyos:secret;
                 description "Pre-shared secret key";
                 type string;
               }
@@ -53885,6 +53972,7 @@ module vyos {
                   type string;
                 }
                 leaf passphrase {
+                  vyos:secret;
                   description "Private key passphrase";
                   type string;
                 }
@@ -53933,6 +54021,7 @@ module vyos {
               type string;
             }
             leaf shared-secret {
+              vyos:secret;
               description "Tunnel password used to authenticate the client (LAC)";
               type string;
             }
@@ -54007,6 +54096,7 @@ module vyos {
               type string;
             }
             leaf ipv6-peer-interface-id-secret {
+              vyos:secret;
               description "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)";
               type string;
             }
@@ -54099,6 +54189,7 @@ module vyos {
                 type empty;
               }
               leaf key {
+                vyos:secret;
                 description "Shared secret key";
                 type string;
               }
@@ -54163,6 +54254,7 @@ module vyos {
                   default "30";
                 }
                 leaf key {
+                  vyos:secret;
                   description "Token Key Secret key for the token algorithm (see RFC 4226)";
                   type string;
                 }
@@ -54181,6 +54273,7 @@ module vyos {
                 }
               }
               leaf password {
+                vyos:secret;
                 description "Password used for authentication";
                 type string;
               }
@@ -54228,6 +54321,7 @@ module vyos {
                 type empty;
               }
               leaf key {
+                vyos:secret;
                 description "Shared secret key";
                 type string;
               }
@@ -54344,6 +54438,7 @@ module vyos {
             type string;
           }
           leaf passphrase {
+            vyos:secret;
             description "Private key passphrase";
             type string;
           }
@@ -54377,6 +54472,7 @@ module vyos {
                   type empty;
                 }
                 leaf password {
+                  vyos:secret;
                   description "Password for authentication";
                   type string;
                 }
@@ -54438,6 +54534,7 @@ module vyos {
                 description "Dynamic Authorization Extension/Change of Authorization server";
                 presence "Configured.";
                 leaf key {
+                  vyos:secret;
                   description "Shared secret for Dynamic Authorization Extension server";
                   type string;
                 }
@@ -54531,6 +54628,7 @@ module vyos {
                   default "0";
                 }
                 leaf key {
+                  vyos:secret;
                   description "Shared secret key";
                   type string;
                 }
@@ -54723,6 +54821,7 @@ module vyos {
               type string;
             }
             leaf ipv6-peer-interface-id-secret {
+              vyos:secret;
               description "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)";
               type string;
             }
@@ -54807,6 +54906,7 @@ module vyos {
                 type empty;
               }
               leaf password {
+                vyos:secret;
                 description "Password for authentication";
                 type string;
               }
@@ -54868,6 +54968,7 @@ module vyos {
               description "Dynamic Authorization Extension/Change of Authorization server";
               presence "Configured.";
               leaf key {
+                vyos:secret;
                 description "Shared secret for Dynamic Authorization Extension server";
                 type string;
               }
@@ -54961,6 +55062,7 @@ module vyos {
                 default "0";
               }
               leaf key {
+                vyos:secret;
                 description "Shared secret key";
                 type string;
               }
@@ -55158,6 +55260,7 @@ module vyos {
             type string;
           }
           leaf ipv6-peer-interface-id-secret {
+            vyos:secret;
             description "Secret key for generating calling-sid based IPv6 peer interface identifier (IID)";
             type string;
           }
@@ -59073,6 +59176,7 @@ module vyos {
                 type empty;
               }
               leaf password {
+                vyos:secret;
                 description "BGP MD5 password";
                 type string;
               }
@@ -60701,6 +60805,7 @@ module vyos {
                 type empty;
               }
               leaf password {
+                vyos:secret;
                 description "BGP MD5 password";
                 type string;
               }
@@ -60947,6 +61052,7 @@ module vyos {
                 type string;
               }
               leaf plaintext-password {
+                vyos:secret;
                 description "Plain-text authentication type";
                 type string;
               }
@@ -61047,6 +61153,7 @@ module vyos {
                 type string;
               }
               leaf plaintext-password {
+                vyos:secret;
                 description "Plain-text authentication type";
                 type string;
               }
@@ -61383,6 +61490,7 @@ module vyos {
                   type string;
                 }
                 leaf plaintext-password {
+                  vyos:secret;
                   description "Plain-text authentication type";
                   type string;
                 }
@@ -62205,6 +62313,7 @@ module vyos {
                     type empty;
                   }
                   leaf plaintext-password {
+                    vyos:secret;
                     description "Plain text password";
                     type string;
                   }
@@ -62385,6 +62494,7 @@ module vyos {
                   type empty;
                 }
                 leaf plaintext-password {
+                  vyos:secret;
                   description "Plain text password";
                   type string;
                 }
@@ -63797,6 +63907,7 @@ module vyos {
                   }
                 }
                 leaf secret {
+                  vyos:secret;
                   description "TSIG key secret (base64-encoded)";
                   type string;
                 }

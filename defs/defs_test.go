@@ -149,3 +149,44 @@ func TestTypes(t *testing.T) {
 		}
 	}
 }
+
+func TestSecrets(t *testing.T) {
+	cases := []struct {
+		path   string
+		secret bool
+	}{
+		{"system login user authentication encrypted-password", true},
+		{"interfaces wireguard private-key", true},
+		{"pki key-pair private key", true},
+		{"service https api keys id key", true},
+		{"system login radius server key", true},
+		{"service dhcp-server dynamic-dns-update tsig-key secret", true},
+		{"pki key-pair public key", false},
+		{"pki certificate certificate", false},
+		{"interfaces tunnel parameters ip key", false},
+		{"vpn ipsec authentication psk secret-type", false},
+		{"key", false},
+	}
+	for _, c := range cases {
+		names := strings.Fields(c.path)
+		doc := `<leafNode name="` + names[len(names)-1] + `"><properties><help>x</help></properties></leafNode>`
+		for i := len(names) - 2; i >= 0; i-- {
+			doc = `<node name="` + names[i] + `"><children>` + doc + `</children></node>`
+		}
+		dir := t.TempDir()
+		if err := os.WriteFile(filepath.Join(dir, "a.xml.in"), []byte(`<?xml version="1.0"?><interfaceDefinition>`+doc+`</interfaceDefinition>`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		root, err := Load(dir)
+		if err != nil {
+			t.Fatalf("%s: %v", c.path, err)
+		}
+		n := root
+		for _, name := range names {
+			n = n.Child(name)
+		}
+		if n.Secret != c.secret {
+			t.Errorf("%s: secret = %v, want %v", c.path, n.Secret, c.secret)
+		}
+	}
+}

@@ -43,6 +43,10 @@ module vyos {
         }
         default "auto";
       }
+      leaf key {
+        vyos:secret;
+        type string;
+      }
       leaf mac {
         type yang:mac-address;
       }
