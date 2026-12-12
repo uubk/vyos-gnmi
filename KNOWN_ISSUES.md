@@ -251,6 +251,8 @@ on 2026.11.26-0016-rolling.
 
 ## State
 
+- A subscription to a state area before its first successful poll can
+  return Unavailable even when the configuration is ready.
 - `ShowKernelInterfaces` shares a GraphQL request with summary and
   counters, but the router still computes and sends the kernel list.
   Multi-field polling has only been tested against the fake. A failed
