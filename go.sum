@@ -10,8 +10,8 @@ github.com/openconfig/gnoi v0.8.0 h1:fwZm4zlwoY5i7KALTpVhpAv53Y3YskleoTpg1IUCa+c
 github.com/openconfig/gnoi v0.8.0/go.mod h1:/kbYAWyBjQ08oahe7VGG8lAJc+yIfXdD7CF/T8RUjl0=
 github.com/openconfig/gnsi v1.9.0 h1:DokjN2rvzrP9/sMexBtigq6XkeKO8cPzzQmF8HQcVLQ=
 github.com/openconfig/gnsi v1.9.0/go.mod h1:mvfo1wUBFfojkHrD8kKqVV8Epoyq1Vt1Qpkj2hif6ow=
-github.com/uubk/gnxi-kit v1.0.0 h1:izkoh+fP5MAM7TkYmpccxLWrVMCvZ5H/WaVSckSM6pY=
-github.com/uubk/gnxi-kit v1.0.0/go.mod h1:S0Zikfpntdhk0mZbHuzLhY2r+gdC92oczPlHvPc9i18=
+github.com/uubk/gnxi-kit v1.1.0 h1:XR9hgM8XKXqDkeK1hakfpTURXRPtucYJ126p6keROBQ=
+github.com/uubk/gnxi-kit v1.1.0/go.mod h1:S0Zikfpntdhk0mZbHuzLhY2r+gdC92oczPlHvPc9i18=
 golang.org/x/net v0.60.0 h1:79p50tfZlm0J9YfoDsSi639qSXNGVwEzOPLCxM2FsYU=
 golang.org/x/net v0.60.0/go.mod h1:2DA/G1UfVbCpQPeWTmMPGY7Cs2PkBkwu743bVX5PIVg=
 golang.org/x/sys v0.48.0 h1:bbX/i/6MgT9BVLM9RT1thmxL04yeTAhbEz4SyadbXoo=

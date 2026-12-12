@@ -133,7 +133,9 @@ func Run(ctx context.Context, args []string, stderr io.Writer, ready func(gNMI, 
 		reading.Go(func() { acc.store.Watch(ctx, credentialsPoll) })
 	}
 	if metricsLis != nil {
-		reading.Go(func() { metrics.Serve(ctx, metricsLis, metrics.Handler(routers.registry, routers.targetStatuses), log) })
+		reading.Go(func() {
+			_ = metrics.Serve(ctx, metricsLis, metrics.Handler(routers.registry, routers.targetStatuses), log)
+		})
 		log.Info("serving metrics", "address", metricsLis.Addr().String())
 	}
 	// The calls are counted before the gate, so that a call it refuses counts too.
