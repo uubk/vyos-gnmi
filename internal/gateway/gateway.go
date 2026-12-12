@@ -139,8 +139,12 @@ func Run(ctx context.Context, args []string, stderr io.Writer, ready func(gNMI, 
 	calls := metrics.NewCalls(routers.registry, metricsPrefix, metrics.Build{}, routers.served)
 	srv := grpc.NewServer(grpc.Creds(acc.creds),
 		grpc.ChainUnaryInterceptor(calls.Unary, acc.gate.Unary()), grpc.ChainStreamInterceptor(calls.Stream, acc.gate.Stream()))
-	mux := &fleetMux{Mux: gnmi.NewFleetMux(func(ctx context.Context, name string) (*gnmi.Server, context.Context, error) {
-		return routers.server(ctx, acc.gate, name)
+	mux := &fleetMux{Mux: gnmi.NewFleetMux(func(ctx context.Context, name string) (gpb.GNMIServer, context.Context, error) {
+		s, life, err := routers.server(ctx, acc.gate, name)
+		if err != nil || name == "" {
+			return s, life, err
+		}
+		return deviceServer{s}, life, nil
 	}, routers.models), f: routers}
 	gpb.RegisterGNMIServer(srv, mux)
 	services := gnoi.New(func(ctx context.Context, _ string) (gnoi.Backend, context.Context, error) {
@@ -190,10 +194,45 @@ func Run(ctx context.Context, args []string, stderr io.Writer, ready func(gNMI, 
 	return nil
 }
 
+type deviceServer struct{ *gnmi.Server }
+
+// Only PROTO uses telemetry selection. JSON keeps the ordinary path resolver.
+func (s deviceServer) Get(ctx context.Context, req *gpb.GetRequest) (*gpb.GetResponse, error) {
+	if req.GetEncoding() == gpb.Encoding_PROTO {
+		return s.TelemetryGet(ctx, req)
+	}
+	return s.Server.Get(ctx, req)
+}
+
+func (s deviceServer) Subscribe(stream gpb.GNMI_SubscribeServer) error {
+	first, err := stream.Recv()
+	if err != nil {
+		return err
+	}
+	replay := &subscriptionStream{GNMI_SubscribeServer: stream, first: first}
+	if first.GetSubscribe().GetEncoding() == gpb.Encoding_PROTO {
+		return s.TelemetrySubscribe(replay, nil)
+	}
+	return s.Server.Subscribe(replay)
+}
+
+type subscriptionStream struct {
+	gpb.GNMI_SubscribeServer
+	first *gpb.SubscribeRequest
+}
+
+func (s *subscriptionStream) Recv() (*gpb.SubscribeRequest, error) {
+	if first := s.first; first != nil {
+		s.first = nil
+		return first, nil
+	}
+	return s.GNMI_SubscribeServer.Recv()
+}
+
 // fleetMux is the gNMI service of the gateway: the kit's Mux over its
 // targets, whose Capabilities names the models the targets in force serve.
 type fleetMux struct {
-	*gnmi.Mux[*gnmi.Server]
+	*gnmi.Mux[gpb.GNMIServer]
 	f *routerSet
 }
 
@@ -206,6 +245,7 @@ func (m *fleetMux) Capabilities(ctx context.Context, req *gpb.CapabilityRequest)
 	models := slices.Clone(m.f.models)
 	m.f.mu.RUnlock()
 	resp.SupportedModels = make([]*gpb.ModelData, len(models))
+	resp.SupportedEncodings = append(resp.SupportedEncodings, gpb.Encoding_PROTO)
 	for i, name := range models {
 		resp.SupportedModels[i] = &gpb.ModelData{Name: name}
 	}

@@ -135,6 +135,8 @@ on 2026.11.26-0016-rolling.
 
 ## gNMI
 
+- Capabilities is gateway-wide. PROTO is for Get and Subscribe on named
+  routers, not the gateway's own model. It sends individual typed leaves.
 - A subscription is admitted when it opens and runs on when its
   credentials expire or leave the credentials file.
 - A value at `/` that is not JSON is InvalidArgument; other unsupported
