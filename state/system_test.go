@@ -81,6 +81,7 @@ func TestSystemUptime(t *testing.T) {
 		seconds int64
 	}{
 		{"5h 40m 28s", 5*hour + 40*minute + 28},
+		{"0s", 0},
 		{"28s", 28},
 		{"7m 30s", 7*minute + 30},
 		{"1m", minute},
@@ -95,12 +96,17 @@ func TestSystemUptime(t *testing.T) {
 		if got, want := value(t, tree, statePath(systemSchema, "boot-time")...), strconv.FormatInt(systemStart-c.seconds, 10); got != want {
 			t.Errorf("%q: boot-time %s, want %s", c.text, got, want)
 		}
+		if got, want := value(t, tree, statePath(systemSchema, "uptime-seconds")...), strconv.FormatInt(c.seconds, 10); got != want {
+			t.Errorf("%q: uptime-seconds %s, want %s", c.text, got, want)
+		}
 	}
 	for _, text := range []string{"", "soon", "5x", "5", "h", "1h 1h", "1m 1h", "-5s", "1h  5s", "5s "} {
 		q := systemStub().set(queryUptime, "", `{"uptime":"`+text+`","load_average":{"1":0.5}}`)
 		tree := readArea(t, system(Options{clock: fixedClock(systemStart)}), q, nil, `uptime "`+text+`"`)
-		if got := value(t, tree, statePath(systemSchema, "boot-time")...); got != "" {
-			t.Errorf("%q: boot-time %s", text, got)
+		for _, name := range []string{"boot-time", "uptime-seconds"} {
+			if got := value(t, tree, statePath(systemSchema, name)...); got != "" {
+				t.Errorf("%q: %s %s", text, name, got)
+			}
 		}
 		if got := value(t, tree, statePath(systemSchema, "load-average", "one")...); got != "0.5" {
 			t.Errorf("%q: load %s", text, got)

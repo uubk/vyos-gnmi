@@ -76,6 +76,9 @@ module vyos-system-oper {
       description "When the router started, in seconds since the epoch, by the gateway's clock";
       type uint64;
     }
+    leaf uptime-seconds {
+      type uint64;
+    }
     container load-average {
       leaf one {
         type decimal64 { fraction-digits 2; }
@@ -96,6 +99,7 @@ module vyos-system-oper {
       }
     }
     container memory {
+      description "Memory in bytes; free is MemAvailable.";
       leaf total {
         type uint64;
       }
