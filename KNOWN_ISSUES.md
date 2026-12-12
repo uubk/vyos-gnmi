@@ -147,8 +147,6 @@ on 2026.11.26-0016-rolling.
   answers without an update, not Unavailable.
 - An entry of a list addressed by a path is found by going through the
   list.
-- A STREAM subscription can miss a publish that falls between its first
-  answer and the start of its watcher; it arrives with the next read.
 
 ## gNOI
 
