@@ -20,6 +20,7 @@ import (
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/status"
 
 	ospb "github.com/openconfig/gnoi/os"
@@ -138,6 +139,7 @@ func Run(ctx context.Context, args []string, stderr io.Writer, ready func(gNMI, 
 	// The calls are counted before the gate, so that a call it refuses counts too.
 	calls := metrics.NewCalls(routers.registry, metricsPrefix, metrics.Build{}, routers.served)
 	srv := grpc.NewServer(grpc.Creds(acc.creds),
+		grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{MinTime: 30 * time.Second}),
 		grpc.ChainUnaryInterceptor(calls.Unary, acc.gate.Unary()), grpc.ChainStreamInterceptor(calls.Stream, acc.gate.Stream()))
 	mux := &fleetMux{Mux: gnmi.NewFleetMux(func(ctx context.Context, name string) (gpb.GNMIServer, context.Context, error) {
 		s, life, err := routers.server(ctx, acc.gate, name)
