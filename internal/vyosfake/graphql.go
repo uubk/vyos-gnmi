@@ -45,6 +45,19 @@ func (r *Router) SetQuery(name, args, result string) {
 	r.queries[queryKey(name, args)] = queryAnswer{result: json.RawMessage(result)}
 }
 
+// SetResults replaces a group of key-only answers between requests.
+func (r *Router) SetResults(results map[string]any) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for name, value := range results {
+		raw, err := json.Marshal(value)
+		if err != nil {
+			r.t.Fatalf("%s result: %v", name, err)
+		}
+		r.queries[queryKey(name, "")] = queryAnswer{result: raw}
+	}
+}
+
 // SetQueryError makes the query fail with the op-mode error opModeName.
 func (r *Router) SetQueryError(name, args, opModeName, message string) {
 	r.mu.Lock()
