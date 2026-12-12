@@ -249,6 +249,16 @@ on 2026.11.26-0016-rolling.
 
 ## State
 
+- `ShowKernelInterfaces` shares a GraphQL request with summary and
+  counters, but the router still computes and sends the kernel list.
+  Multi-field polling has only been tested against the fake. A failed
+  kernel field omits indexes, link flags, bridge-port details and raw
+  counters; kernel-only interfaces are not served. Bridge member state is
+  tested with synthetic data, not a populated bridge capture.
+- `oper-state` can be `unknown` even on a working interface. VyOS reports
+  baseline-adjusted counters only for `up` and `unknown`. `rx-errors`,
+  `tx-errors`, `rx-multicast-packets` and `tx-collisions` are kernel totals
+  independent of the VyOS clear baseline and may appear on down links.
 - The router has no query for neighbours in the kernel's transient states
   (delay, probe, incomplete). A neighbour that was served and is in no
   answer is served for one more poll with the state `MISSING`, then

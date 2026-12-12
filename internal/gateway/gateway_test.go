@@ -95,6 +95,7 @@ const routerConfig = `{"system":{"host-name":"r1","config-management":{"commit-c
 func setState(router *vyosfake.Router) {
 	router.SetQuery(summaryInterfacesQuery, "", `[{"ifname":"eth0","oper_state":"up","admin_state":"up","addr":["192.0.2.1/24"],"mtu":1500}]`)
 	router.SetQuery("ShowCountersInterfaces", "", `[{"ifname":"eth0","rx_bytes":18446744073709551615}]`)
+	router.SetQuery("ShowKernelInterfaces", "", `[{"ifname":"eth0","ifindex":3}]`)
 	router.SetQuery("ShowNeighborsLldp", "", `{"lldp":{"interface":{"eth0":{"via":"LLDP","chassis":{"sw1":{"id":{"type":"mac","value":"00:00:5e:00:53:01"}}}}}}}`)
 	for _, family := range []string{"inet", "inet6"} {
 		for _, state := range []string{"reachable", "stale", "failed", "permanent"} {

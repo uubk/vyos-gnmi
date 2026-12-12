@@ -10,19 +10,33 @@ import (
 const (
 	querySummaryInterfaces  = "ShowSummaryInterfaces"
 	queryCountersInterfaces = "ShowCountersInterfaces"
+	queryKernelInterfaces   = "ShowKernelInterfaces"
 
-	// fieldIfname names an interface in both answers.
-	fieldIfname = "ifname"
+	fieldIfname   = "ifname"
+	leafIfIndex   = "if-index"
+	leafLinkFlags = "link-flags"
+	bridgePort    = "bridge-port"
+	bridge        = "bridge"
+	rxErrors      = "rx-errors"
+	rxMulticast   = "rx-multicast-packets"
+	txErrors      = "tx-errors"
+	txCollisions  = "tx-collisions"
 )
 
 var interfacesSchema = module("interfaces", "Status and counters of the interfaces of a VyOS router, as it reports them.",
 	list("interface", "name", "Interfaces",
 		leafList("address"),
 		leaf("admin-state", schema.String),
-		container("counters", leaves(schema.Counter64,
-			"rx-bytes", "rx-dropped", "rx-over-errors", "rx-packets",
-			"tx-bytes", "tx-carrier-errors", "tx-dropped", "tx-packets")...),
+		container(bridgePort, leaf(bridge, schema.String), leaf("state", schema.String),
+			leaf("priority", schema.Uint32), leaf("cost", schema.Uint32)),
+		&schema.Node{Name: "counters", Kind: schema.Container,
+			Help: "RX and TX errors, RX multicast packets and TX collisions are raw kernel totals. Other counters use the VyOS clear baseline.",
+			Children: leaves(schema.Counter64,
+				"rx-bytes", "rx-dropped", rxErrors, rxMulticast, "rx-over-errors", "rx-packets",
+				"tx-bytes", "tx-carrier-errors", txCollisions, "tx-dropped", txErrors, "tx-packets")},
 		leaf("description", schema.String),
+		leaf(leafIfIndex, schema.Uint32),
+		leafList(leafLinkFlags),
 		leaf("mac", schema.String),
 		leaf("mtu", schema.Uint32),
 		leaf("oper-state", schema.String),
@@ -41,11 +55,15 @@ func interfaces() Area {
 // those of the summary in the router's order, then the others.
 func readInterfaces(ctx context.Context, q Querier, _ *data.Node) (*data.Node, []string, error) {
 	var b builder
-	summary, err := b.queryList(ctx, q, querySummaryInterfaces, "")
+	results, err := q.QueryGroup(ctx, []string{querySummaryInterfaces, queryCountersInterfaces}, queryKernelInterfaces)
 	if err != nil {
 		return nil, nil, err
 	}
-	counted, err := b.queryList(ctx, q, queryCountersInterfaces, "")
+	summary, err := b.resultList(querySummaryInterfaces, results[querySummaryInterfaces])
+	if err != nil {
+		return nil, nil, err
+	}
+	counted, err := b.resultList(queryCountersInterfaces, results[queryCountersInterfaces])
 	if err != nil {
 		return nil, nil, err
 	}
@@ -74,11 +92,72 @@ func readInterfaces(ctx context.Context, q Querier, _ *data.Node) (*data.Node, [
 		e := byName[name]
 		if e == nil {
 			e = map[string]any{list.Keys[0]: name}
+			byName[name] = e
 			entries = append(entries, e)
 		}
 		c := map[string]any{}
 		b.leaves(c, counters, o, nil, list.Name+" "+name+" "+counters.Name)
 		e[counters.Name] = c
 	}
+	// Kernel-only interfaces are not part of the router's interface list.
+	kernel, err := b.resultList(queryKernelInterfaces, results[queryKernelInterfaces])
+	if err != nil {
+		b.skip(queryKernelInterfaces)
+	}
+	seen = map[string]bool{}
+	for _, o := range kernel {
+		name := text(o[fieldIfname])
+		if !b.named(seen, name, queryKernelInterfaces, fieldIfname) {
+			continue
+		}
+		if e := byName[name]; e != nil {
+			b.kernelInterface(e, list, o, list.Name+" "+name)
+		}
+	}
 	return b.tree(interfacesSchema, map[string]any{list.Name: entries})
+}
+
+// ShowKernelInterfaces returns the detailed JSON of ip -j -d -s address show.
+func (b *builder) kernelInterface(e map[string]any, list *schema.Node, o object, where string) {
+	if raw := o["ifindex"]; raw != nil {
+		b.set(e, list.Child(leafIfIndex), raw, where)
+	}
+	if raw := o["flags"]; raw != nil {
+		b.set(e, list.Child(leafLinkFlags), raw, where)
+	}
+	link := asObject(o["linkinfo"])
+	if text(link["info_slave_kind"]) == bridge {
+		port := asObject(link["info_slave_data"])
+		if port == nil {
+			port = object{}
+		}
+		if master := o["master"]; master != nil {
+			port[bridge] = master
+		}
+		b.part(e, list.Child(bridgePort), port, nil)
+	}
+	stats := asObject(o["stats64"])
+	if stats == nil {
+		return
+	}
+	rx, tx := asObject(stats["rx"]), asObject(stats["tx"])
+	counters := list.Child("counters")
+	c, _ := e[counters.Name].(map[string]any)
+	if c == nil {
+		c = map[string]any{}
+	}
+	for _, field := range []struct {
+		leaf, key string
+		src       object
+	}{
+		{rxErrors, "errors", rx}, {rxMulticast, "multicast", rx},
+		{txCollisions, "collisions", tx}, {txErrors, "errors", tx},
+	} {
+		if raw := field.src[field.key]; raw != nil {
+			b.set(c, counters.Child(field.leaf), raw, where+" "+counters.Name)
+		}
+	}
+	if len(c) > 0 {
+		e[counters.Name] = c
+	}
 }
