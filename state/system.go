@@ -22,7 +22,8 @@ const (
 	fieldUptime = "uptime"
 	fieldLoad   = "load_average"
 
-	leafBootTime = "boot-time"
+	leafBootTime      = "boot-time"
+	leafUptimeSeconds = "uptime-seconds"
 )
 
 var systemSchema = module("system", "Build, hardware and load of a VyOS router, as it reports them.",
@@ -31,9 +32,11 @@ var systemSchema = module("system", "Build, hardware and load of a VyOS router, 
 		"build-comment", "release-train", "architecture", "system-arch", "system-type", "boot-via",
 		"hardware-vendor", "hardware-model", "hardware-serial", "hardware-uuid", "secure-boot", "secure-boot-detail")...),
 	timeLeaf(leafBootTime, "When the router started"),
+	leaf(leafUptimeSeconds, schema.Uint64),
 	container("load-average", leaves(schema.Decimal, "one", "five", "fifteen")...),
 	container("cpu", leaf("count", schema.Uint32), leafList("model")),
-	container("memory", leaves(schema.Uint64, "total", "free", "used", "buffers", "cached")...),
+	&schema.Node{Name: "memory", Kind: schema.Container, Help: "Memory in bytes; free is MemAvailable.",
+		Children: leaves(schema.Uint64, "total", "free", "used", "buffers", "cached")},
 	container("storage", append(append(
 		leaves(schema.String, "filesystem"),
 		leaves(schema.Uint64, "size", "used", "avail")...),
@@ -88,6 +91,7 @@ func readSystem(ctx context.Context, q Querier, prev *data.Node, o Options) (*da
 	}
 	times := ages{now: o.now(), prev: prev, path: []data.Elem{{Name: root.Name}}}
 	if seconds, ok := uptimeSeconds(text(answer[fieldUptime])); ok {
+		top[leafUptimeSeconds] = json.Number(strconv.FormatInt(seconds, 10))
 		top[leafBootTime] = json.Number(strconv.FormatInt(times.at(leafBootTime, seconds), 10))
 	} else {
 		b.skip(fieldUptime + " " + strconv.Quote(scalarText(answer[fieldUptime])))

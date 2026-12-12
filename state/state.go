@@ -22,6 +22,7 @@ import (
 type Querier interface {
 	// Query runs a GraphQL query operation.
 	Query(ctx context.Context, name, args string) (json.RawMessage, error)
+	QueryGroup(ctx context.Context, required []string, optional string) (map[string]json.RawMessage, error)
 	// Show runs an op-mode show command and returns what it prints. It is
 	// for what a query of this build fails to answer, nothing else.
 	Show(ctx context.Context, path []string) (string, error)
@@ -216,6 +217,10 @@ func (b *builder) queryList(ctx context.Context, q Querier, query, args string) 
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
 	}
+	return b.resultList(name, raw)
+}
+
+func (b *builder) resultList(name string, raw json.RawMessage) ([]object, error) {
 	var entries []json.RawMessage
 	if err := json.Unmarshal(raw, &entries); err != nil || entries == nil {
 		return nil, fmt.Errorf("%s: the answer is no list", name)

@@ -24,11 +24,32 @@ module vyos-interfaces-oper {
       leaf admin-state {
         type string;
       }
+      container bridge-port {
+        leaf bridge {
+          type string;
+        }
+        leaf state {
+          type string;
+        }
+        leaf priority {
+          type uint32;
+        }
+        leaf cost {
+          type uint32;
+        }
+      }
       container counters {
+        description "RX and TX errors, RX multicast packets and TX collisions are raw kernel totals. Other counters use the VyOS clear baseline.";
         leaf rx-bytes {
           type yang:counter64;
         }
         leaf rx-dropped {
+          type yang:counter64;
+        }
+        leaf rx-errors {
+          type yang:counter64;
+        }
+        leaf rx-multicast-packets {
           type yang:counter64;
         }
         leaf rx-over-errors {
@@ -43,7 +64,13 @@ module vyos-interfaces-oper {
         leaf tx-carrier-errors {
           type yang:counter64;
         }
+        leaf tx-collisions {
+          type yang:counter64;
+        }
         leaf tx-dropped {
+          type yang:counter64;
+        }
+        leaf tx-errors {
           type yang:counter64;
         }
         leaf tx-packets {
@@ -51,6 +78,12 @@ module vyos-interfaces-oper {
         }
       }
       leaf description {
+        type string;
+      }
+      leaf if-index {
+        type uint32;
+      }
+      leaf-list link-flags {
         type string;
       }
       leaf mac {

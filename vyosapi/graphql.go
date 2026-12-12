@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -46,17 +47,45 @@ func (e *QueryError) Error() string {
 // into the document as they are. A key the router refuses is an *Error
 // with status 401, a router without GraphQL one with status 404.
 func (c *Client) Query(ctx context.Context, name, args string) (json.RawMessage, error) {
-	result, err := c.query(ctx, name, args)
+	fields, err := c.query(ctx, []string{name}, args)
 	if err != nil {
-		if qe, ok := err.(*QueryError); ok { //nolint:errorlint // made here, never wrapped
-			return nil, qe
-		}
 		return nil, fmt.Errorf("query %s: %w", name, err)
 	}
-	return result, nil
+	return c.result(name, fields[name])
 }
 
-func (c *Client) query(ctx context.Context, name, args string) (json.RawMessage, error) {
+// QueryGroup selects distinct fields taking only the API key. A failure
+// of the optional field leaves it out of the result.
+func (c *Client) QueryGroup(ctx context.Context, required []string, optional string) (map[string]json.RawMessage, error) {
+	names := slices.Concat(required, []string{optional})
+	fields, err := c.query(ctx, names, "")
+	// Validation and serialization errors can cost the whole document.
+	var refusal *Error
+	retry := len(fields) == 0 && !Unreached(err)
+	if errors.As(err, &refusal) {
+		retry = refusal.Status == http.StatusBadRequest || refusal.Status == http.StatusInternalServerError
+	}
+	if retry && ctx.Err() == nil {
+		fields, err = c.query(ctx, required, "")
+	}
+	if err != nil {
+		return nil, fmt.Errorf("query %s: %w", strings.Join(names, ", "), err)
+	}
+	results := make(map[string]json.RawMessage, len(names))
+	for _, name := range required {
+		result, err := c.result(name, fields[name])
+		if err != nil {
+			return nil, err
+		}
+		results[name] = result
+	}
+	if result, err := c.result(optional, fields[optional]); err == nil {
+		results[optional] = result
+	}
+	return results, nil
+}
+
+func (c *Client) query(ctx context.Context, names []string, args string) (map[string]*queryAnswer, error) {
 	// A GraphQL string is written like a JSON string.
 	key, err := json.Marshal(c.key)
 	if err != nil {
@@ -67,8 +96,13 @@ func (c *Client) query(ctx context.Context, name, args string) (json.RawMessage,
 		arguments += ", " + args
 	}
 	// A query operation: GraphQL runs no mutation inside it.
-	document := "query { " + name + "(data: {" + arguments + "}) { success errors op_mode_error { name message vyos_code } data { result } } }"
-	body, err := json.Marshal(map[string]string{"query": document})
+	var document strings.Builder
+	document.WriteString("query { ")
+	for _, name := range names {
+		document.WriteString(name + "(data: {" + arguments + "}) { success errors op_mode_error { name message vyos_code } data { result } } ")
+	}
+	document.WriteString("}")
+	body, err := json.Marshal(map[string]string{"query": document.String()})
 	if err != nil {
 		return nil, err
 	}
@@ -90,17 +124,7 @@ func (c *Client) query(ctx context.Context, name, args string) (json.RawMessage,
 		Errors []struct {
 			Message string `json:"message"`
 		} `json:"errors"`
-		Data map[string]*struct {
-			Success     bool     `json:"success"`
-			Errors      []string `json:"errors"`
-			OpModeError *struct {
-				Name    string `json:"name"`
-				Message string `json:"message"`
-			} `json:"op_mode_error"`
-			Data *struct {
-				Result json.RawMessage `json:"result"`
-			} `json:"data"`
-		} `json:"data"`
+		Data map[string]*queryAnswer `json:"data"`
 	}
 	if resp.StatusCode != http.StatusOK {
 		message := string(raw)
@@ -114,7 +138,22 @@ func (c *Client) query(ctx context.Context, name, args string) (json.RawMessage,
 	if err := json.Unmarshal(raw, &a); err != nil {
 		return nil, fmt.Errorf("answer is no JSON: %w", err)
 	}
-	answer := a.Data[name]
+	return a.Data, nil
+}
+
+type queryAnswer struct {
+	Success     bool     `json:"success"`
+	Errors      []string `json:"errors"`
+	OpModeError *struct {
+		Name    string `json:"name"`
+		Message string `json:"message"`
+	} `json:"op_mode_error"`
+	Data *struct {
+		Result json.RawMessage `json:"result"`
+	} `json:"data"`
+}
+
+func (c *Client) result(name string, answer *queryAnswer) (json.RawMessage, error) {
 	switch {
 	case answer == nil:
 		return nil, fmt.Errorf("the answer holds no %s", name)

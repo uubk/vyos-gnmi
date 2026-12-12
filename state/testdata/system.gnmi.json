@@ -18,6 +18,7 @@
    "secure-boot": "n/a (BIOS)"
   },
   "boot-time": 1795899575,
+  "uptime-seconds": 425,
   "load-average": {
    "one": 0,
    "five": 0.01,

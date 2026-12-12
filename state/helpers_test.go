@@ -85,6 +85,21 @@ func (q *stubQuerier) Query(_ context.Context, name, args string) (json.RawMessa
 	return json.RawMessage(result), nil
 }
 
+func (q *stubQuerier) QueryGroup(ctx context.Context, required []string, optional string) (map[string]json.RawMessage, error) {
+	results := map[string]json.RawMessage{}
+	for _, name := range required {
+		raw, err := q.Query(ctx, name, "")
+		if err != nil {
+			return nil, err
+		}
+		results[name] = raw
+	}
+	if raw, err := q.Query(ctx, optional, ""); err == nil {
+		results[optional] = raw
+	}
+	return results, nil
+}
+
 func (q *stubQuerier) Show(_ context.Context, path []string) (string, error) {
 	return q.reply(showCall(path))
 }
@@ -107,7 +122,7 @@ func shown(t *testing.T, file string) string {
 }
 
 // recorded returns the result in an answer recorded from a lab router.
-func recorded(t *testing.T, file, query string) string {
+func recorded(t testing.TB, file, query string) string {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/lab/" + file)
 	if err != nil {

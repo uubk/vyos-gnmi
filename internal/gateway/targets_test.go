@@ -136,6 +136,10 @@ func TestTargets(t *testing.T) {
 		code codes.Code
 	}{
 		{"Get of a router's path without a target", func() error { _, err := c.Get(ctx, host("")); return err }, codes.NotFound},
+		{"PROTO Get of the gateway", func() error {
+			_, err := c.Get(ctx, &gpb.GetRequest{Encoding: gpb.Encoding_PROTO})
+			return err
+		}, codes.Unimplemented},
 		{"Get of an unknown target", func() error { _, err := c.Get(ctx, host("three")); return err }, codes.NotFound},
 		{"Get with the target in the metadata only", func() error { _, err := c.Get(named("one"), host("")); return err }, codes.InvalidArgument},
 		{"Get with two targets", func() error { _, err := c.Get(named("one"), host("two")); return err }, codes.InvalidArgument},
@@ -214,6 +218,17 @@ func TestTargetsAuthorized(t *testing.T) {
 	}
 	if err := get("two"); status.Code(err) != codes.PermissionDenied {
 		t.Errorf("Get of two by a caller of one: %v", err)
+	}
+	for _, target := range []string{"one", "two"} {
+		resp, err := gpb.NewGNMIClient(conn).Get(ctx, &gpb.GetRequest{Prefix: &gpb.Path{Target: target}, Encoding: gpb.Encoding_PROTO,
+			Type: gpb.GetRequest_CONFIG, Path: []*gpb.Path{gnmitest.Path(hostNamePath)}})
+		if target == "two" {
+			if status.Code(err) != codes.PermissionDenied {
+				t.Errorf("PROTO Get of two by a caller of one: %v", err)
+			}
+		} else if err != nil || resp.Notification[0].Update[0].Val.GetStringVal() != target {
+			t.Errorf("PROTO Get of one: %v %v", resp, err)
+		}
 	}
 	reboot := func(target string) error {
 		_, err := spb.NewSystemClient(conn).Reboot(metadata.AppendToOutgoingContext(ctx, auth.TargetKey, target),

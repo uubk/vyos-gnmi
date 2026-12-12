@@ -9,9 +9,8 @@ import (
 	"time"
 )
 
-// queryDocument is the one form of document the gateway sends: a query
-// operation with the key first, then the arguments.
-var queryDocument = regexp.MustCompile(`^query \{ (\w+)\(data: \{key: ("(?:[^"\\]|\\.)*")(?:, ([^}]*))?\}\) \{ success errors op_mode_error \{ name message vyos_code \} data \{ result \} \} \}$`)
+// Each field has the key first, then the arguments.
+var queryField = regexp.MustCompile(`^(\w+)\(data: \{key: ("(?:[^"\\]|\\.)*")(?:, ([^}]*))?\}\) \{ success errors op_mode_error \{ name message vyos_code \} data \{ result \} \} `)
 
 // opModeCodes are the codes VyOS 2026.11.26-0016-rolling gives its op-mode
 // errors.
@@ -46,6 +45,19 @@ func (r *Router) SetQuery(name, args, result string) {
 	r.queries[queryKey(name, args)] = queryAnswer{result: json.RawMessage(result)}
 }
 
+// SetResults replaces a group of key-only answers between requests.
+func (r *Router) SetResults(results map[string]any) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for name, value := range results {
+		raw, err := json.Marshal(value)
+		if err != nil {
+			r.t.Fatalf("%s result: %v", name, err)
+		}
+		r.queries[queryKey(name, "")] = queryAnswer{result: raw}
+	}
+}
+
 // SetQueryError makes the query fail with the op-mode error opModeName.
 func (r *Router) SetQueryError(name, args, opModeName, message string) {
 	r.mu.Lock()
@@ -62,7 +74,7 @@ func (r *Router) SetQueryStatus(name, args string, status int, text string) {
 	r.queries[queryKey(name, args)] = queryAnswer{status: status, message: text}
 }
 
-// Queries returns how many queries were asked.
+// Queries counts GraphQL requests, not individual fields.
 func (r *Router) Queries() int {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -116,26 +128,46 @@ func (r *Router) graphql(w http.ResponseWriter, req *http.Request) {
 		graphqlError(w, "the fake takes no mutation")
 		return
 	}
-	m := queryDocument.FindStringSubmatch(body.Query)
-	if m == nil {
+	rest, ok := strings.CutPrefix(body.Query, "query { ")
+	var fields [][]string
+	for ok && rest != "}" {
+		m := queryField.FindStringSubmatch(rest)
+		if m == nil {
+			break
+		}
+		fields = append(fields, m)
+		r.asked[queryKey(m[1], m[3])]++
+		rest = rest[len(m[0]):]
+	}
+	if len(fields) == 0 || rest != "}" {
 		r.t.Errorf("the router was sent a document that is not the gateway's query: %s", body.Query)
 		graphqlError(w, "Syntax Error")
 		return
 	}
-	name, args := m[1], m[3]
-	r.asked[queryKey(name, args)]++
 	close(r.sent)
 	r.sent = make(chan struct{})
 	if !r.graphQL {
 		writeJSON(w, http.StatusNotFound, map[string]any{"detail": "Not Found"})
 		return
 	}
-	var key string
-	if err := json.Unmarshal([]byte(m[2]), &key); err != nil {
-		graphqlError(w, "Syntax Error")
-		return
-	}
 	r.queried++
+	data := map[string]any{}
+	for _, m := range fields {
+		result := r.answerField(w, m[1], m[2], m[3])
+		if result == nil {
+			return
+		}
+		data[m[1]] = result
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"data": data})
+}
+
+func (r *Router) answerField(w http.ResponseWriter, name, quotedKey, args string) map[string]any {
+	var key string
+	if err := json.Unmarshal([]byte(quotedKey), &key); err != nil {
+		graphqlError(w, "Syntax Error")
+		return nil
+	}
 	if r.OnQuery != nil {
 		r.mu.Unlock()
 		r.OnQuery(name, args)
@@ -146,12 +178,12 @@ func (r *Router) graphql(w http.ResponseWriter, req *http.Request) {
 	switch {
 	case !known:
 		graphqlError(w, "Cannot query field '"+name+"' on type 'Query'.")
-		return
+		return nil
 	case key != r.Key:
 		result["errors"] = []string{"invalid API key"}
 	case answer.status != 0:
 		http.Error(w, answer.message, answer.status)
-		return
+		return nil
 	case answer.name != "":
 		result["errors"] = []string{"op_mode_error"}
 		result["op_mode_error"] = map[string]any{"name": answer.name, "message": answer.message, "vyos_code": opModeCodes[answer.name]}
@@ -159,7 +191,7 @@ func (r *Router) graphql(w http.ResponseWriter, req *http.Request) {
 		result["success"] = true
 		result["data"] = map[string]any{"result": answer.result}
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"data": map[string]any{name: result}})
+	return result
 }
 
 func graphqlError(w http.ResponseWriter, message string) {

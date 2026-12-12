@@ -135,6 +135,8 @@ on 2026.11.26-0016-rolling.
 
 ## gNMI
 
+- Capabilities is gateway-wide. PROTO is for Get and Subscribe on named
+  routers, not the gateway's own model. It sends individual typed leaves.
 - A subscription is admitted when it opens and runs on when its
   credentials expire or leave the credentials file.
 - A value at `/` that is not JSON is InvalidArgument; other unsupported
@@ -147,8 +149,6 @@ on 2026.11.26-0016-rolling.
   answers without an update, not Unavailable.
 - An entry of a list addressed by a path is found by going through the
   list.
-- A STREAM subscription can miss a publish that falls between its first
-  answer and the start of its watcher; it arrives with the next read.
 
 ## gNOI
 
@@ -251,6 +251,18 @@ on 2026.11.26-0016-rolling.
 
 ## State
 
+- A subscription to a state area before its first successful poll can
+  return Unavailable even when the configuration is ready.
+- `ShowKernelInterfaces` shares a GraphQL request with summary and
+  counters, but the router still computes and sends the kernel list.
+  Multi-field polling has only been tested against the fake. A failed
+  kernel field omits indexes, link flags, bridge-port details and raw
+  counters; kernel-only interfaces are not served. Bridge member state is
+  tested with synthetic data, not a populated bridge capture.
+- `oper-state` can be `unknown` even on a working interface. VyOS reports
+  baseline-adjusted counters only for `up` and `unknown`. `rx-errors`,
+  `tx-errors`, `rx-multicast-packets` and `tx-collisions` are kernel totals
+  independent of the VyOS clear baseline and may appear on down links.
 - The router has no query for neighbours in the kernel's transient states
   (delay, probe, incomplete). A neighbour that was served and is in no
   answer is served for one more poll with the state `MISSING`, then

@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"net"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -20,6 +21,7 @@ import (
 	vyos "github.com/uubk/vyos-gnmi/schema"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/protobuf/proto"
 )
 
 func TestServes(t *testing.T) {
@@ -34,6 +36,11 @@ func TestServes(t *testing.T) {
 	caps, err := c.Capabilities(ctx, &gpb.CapabilityRequest{})
 	if err != nil || caps.SupportedModels[0].Name != "vyos" {
 		t.Fatalf("Capabilities: %v %v", caps, err)
+	}
+	for _, enc := range []gpb.Encoding{gpb.Encoding_JSON, gpb.Encoding_JSON_IETF, gpb.Encoding_PROTO} {
+		if !slices.Contains(caps.SupportedEncodings, enc) {
+			t.Errorf("missing %s in %v", enc, caps.SupportedEncodings)
+		}
 	}
 	host := gnmitest.Path("/vyos/system/host-name")
 	var got string
@@ -95,6 +102,7 @@ const routerConfig = `{"system":{"host-name":"r1","config-management":{"commit-c
 func setState(router *vyosfake.Router) {
 	router.SetQuery(summaryInterfacesQuery, "", `[{"ifname":"eth0","oper_state":"up","admin_state":"up","addr":["192.0.2.1/24"],"mtu":1500}]`)
 	router.SetQuery("ShowCountersInterfaces", "", `[{"ifname":"eth0","rx_bytes":18446744073709551615}]`)
+	router.SetQuery("ShowKernelInterfaces", "", `[{"ifname":"eth0","ifindex":3}]`)
 	router.SetQuery("ShowNeighborsLldp", "", `{"lldp":{"interface":{"eth0":{"via":"LLDP","chassis":{"sw1":{"id":{"type":"mac","value":"00:00:5e:00:53:01"}}}}}}}`)
 	for _, family := range []string{"inet", "inet6"} {
 		for _, state := range []string{"reachable", "stale", "failed", "permanent"} {
@@ -223,6 +231,70 @@ func serveState(t *testing.T) (*gateway, *vyosfake.Router) {
 		t.Errorf("Set: %v", err)
 	}
 	return g, router
+}
+
+func TestInterfaceSubscriptions(t *testing.T) {
+	router := vyosfake.New(t, vyos.Pinned().Pin.Version, routerConfig)
+	setState(router)
+	g := startGateway(t, router)
+	const path = "/interfaces-oper/interface"
+	g.await(path+"[name=eth0]/oper-state", gpb.GetRequest_STATE, 5*time.Second)
+	for _, enc := range []gpb.Encoding{gpb.Encoding_JSON, gpb.Encoding_JSON_IETF, gpb.Encoding_PROTO} {
+		t.Run(enc.String(), func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+			defer cancel()
+			stream, err := g.own.Subscribe(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			list := &gpb.SubscriptionList{Prefix: &gpb.Path{Target: testTarget}, Encoding: enc, Mode: gpb.SubscriptionList_STREAM,
+				Subscription: []*gpb.Subscription{{Path: gnmitest.Path(path), Mode: gpb.SubscriptionMode_ON_CHANGE, HeartbeatInterval: uint64(time.Second)}}}
+			if err := stream.Send(&gpb.SubscribeRequest{Request: &gpb.SubscribeRequest_Subscribe{Subscribe: list}}); err != nil {
+				t.Fatal(err)
+			}
+			values := map[string]*gpb.TypedValue{}
+			for {
+				r, err := stream.Recv()
+				if err != nil {
+					t.Fatal(err)
+				}
+				if r.GetSyncResponse() {
+					break
+				}
+				n := r.GetUpdate()
+				if n.GetPrefix().GetTarget() != testTarget {
+					t.Fatalf("wrong target: %v", n)
+				}
+				for _, u := range n.Update {
+					values[gnmitest.Text(u.Path)] = u.Val
+				}
+			}
+			get, err := g.client.Get(ctx, &gpb.GetRequest{Encoding: enc, Path: []*gpb.Path{gnmitest.Path(path)}})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if enc == gpb.Encoding_PROTO {
+				n := get.Notification[0]
+				if n.GetPrefix().GetTarget() != testTarget || len(n.Update) != len(values) {
+					t.Fatalf("Get: %v", n)
+				}
+				for _, u := range n.Update {
+					if !proto.Equal(values[gnmitest.Text(u.Path)], u.Val) {
+						t.Errorf("Get differs from Subscribe: %v", u)
+					}
+				}
+				const eth = path + "[name=eth0]/"
+				if values[eth+"oper-state"].GetStringVal() != "up" || values[eth+"if-index"].GetUintVal() != 3 ||
+					values[eth+"counters/rx-bytes"].GetUintVal() != 18446744073709551615 {
+					t.Errorf("typed leaves: %v", values)
+				}
+				return
+			}
+			if len(values) != 1 || !proto.Equal(values[path], get.Notification[0].Update[0].Val) {
+				t.Errorf("want whole value as in Get %v, got %v", get, values)
+			}
+		})
+	}
 }
 
 func TestServesState(t *testing.T) {
