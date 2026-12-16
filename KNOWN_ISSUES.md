@@ -77,16 +77,22 @@ on 2026.11.26-0016-rolling.
 - A commit that takes longer than the guard window is reported as
   Unavailable and the gateway refuses changes for a window, although the
   change may hold.
-- A change of `service https`, which the router's API runs on, is refused:
-  VyOS commits it after its answer and restarts the API. Nothing tells
-  when the commit is done (the configuration shown is the one being
-  committed), the next change is committed along with one that still
-  waits, and commit-confirm in that path left a `KeyError:
-  'IN_COMMIT_CONFIRM'` in the API's log, after which the API refused
-  commits for a minute. Such a change is made on the router.
+- VyOS commits a change of `service https`, which the router's API runs
+  on, after its answer and restarts the API. The gateway takes the change
+  to hold once a confirm stops the commit-confirm timer, and without guard
+  once it can read the router, retrying within the change timeout. It
+  reaches the router only as the change leaves it: before a change of the
+  router's certificate, the gateway's host has to trust the current and
+  the new one; a change of the listen address or of the gateway's API key
+  cuts it off. Not reached, the change is reported as Unavailable and the
+  router reverts it. Without guard the change is reported once the router
+  answers, possibly before its commit ends.
+- Commit-confirm with a change of `service https` once left a `KeyError:
+  'IN_COMMIT_CONFIRM'` in the API's log of VyOS 2026.11.26-0016-rolling,
+  after which the API refused commits for a minute.
 - When someone else's change of `service https` waits in the router's
-  session, the router answers the gateway's change before committing it;
-  the gateway reports Unavailable and refuses changes for a window.
+  session, the router commits the gateway's change along with it, after
+  its answer.
 - VyOS takes no single or double quote in a value. The schema does not
   know, so the refusal comes from the router (InvalidArgument).
 - A value with a newline was never tried on a router.
@@ -270,8 +276,7 @@ on 2026.11.26-0016-rolling.
   poll.
 - ON_CHANGE on counters reports at every poll; SAMPLE is the fitting mode.
 - GraphQL covers the standardized op-mode scripts only, and has to be
-  enabled on the router by hand (`set service https api graphql`): the
-  gateway refuses changes of `service https`.
+  enabled on the router (`set service https api graphql`).
 - VyOS has no read-only API key: the state side holds the key that can
   change the router, and sends query operations and one show command
   only.

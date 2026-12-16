@@ -374,39 +374,60 @@ func setHTTPS(tree *data.Node) (*data.Node, error) {
 	return data.Update(tree, p, v)
 }
 
-// A change of the router's own API is refused: VyOS commits it after its
-// answer, and nothing tells when or whether.
-func TestOwnAPIRefused(t *testing.T) {
+// A change of the router's own API, which the router commits after its
+// answer while its API restarts, holds once the API answers again.
+func TestOwnAPIChange(t *testing.T) {
 	for _, guard := range []int{1, 0} {
 		o := options()
 		o.Guard = guard
 		r := start(t, pinnedVersion, base, o, nil)
 		r.loaded(t)
-		_, err := r.dev.Change(context.Background(), setHTTPS)
-		if code(err) != codes.FailedPrecondition || !strings.Contains(err.Error(), "service https") {
-			t.Errorf("guard %d: err = %v", guard, err)
+		r.router.Restarting = 3
+		snap, err := r.dev.Change(context.Background(), setHTTPS)
+		if err != nil {
+			t.Fatalf("guard %d: %v", guard, err)
 		}
-		if r.router.Configures() != 0 {
-			t.Errorf("guard %d: the change was sent", guard)
+		if !strings.Contains(string(data.RootJSON(snap.Tree, false)), `"debug"`) || !strings.Contains(r.router.Config(), `"debug"`) {
+			t.Errorf("guard %d: returned %s, router holds %s", guard, data.RootJSON(snap.Tree, false), r.router.Config())
+		}
+		if r.router.Restarting != 0 || r.router.Pending() || r.router.Saved() != 1 {
+			t.Errorf("guard %d: restarting %d, pending %v, saved %d", guard, r.router.Restarting, r.router.Pending(), r.router.Saved())
+		}
+		if _, err := r.dev.Change(context.Background(), describe("dum0", "x")); err != nil {
+			t.Errorf("guard %d: the next change: %v", guard, err)
 		}
 	}
 }
 
-// The router answers a change before its commit when a change of its API
-// by someone else waits in its session: the outcome is unknown.
+// A router that does not answer again after a change of its API within
+// the change timeout reverts it: the outcome is unknown.
+func TestOwnAPIChangeUnreached(t *testing.T) {
+	r := start(t, pinnedVersion, base, options(), nil)
+	r.loaded(t)
+	r.router.Restarting = 1 << 30
+	_, err := r.dev.Change(context.Background(), setHTTPS)
+	if code(err) != codes.Unavailable || !strings.Contains(err.Error(), "502") {
+		t.Fatalf("err = %v", err)
+	}
+	if r.router.Saved() != 0 {
+		t.Error("saved a change that was not confirmed")
+	}
+	if _, err := r.dev.Change(context.Background(), describe("dum1", "y")); code(err) != codes.FailedPrecondition {
+		t.Errorf("change while one is unconfirmed: %v", err)
+	}
+}
+
+// While someone else's change of the API waits, the router answers a
+// change before its commit: the change holds once confirmed.
 func TestBackgroundAnswer(t *testing.T) {
 	r := start(t, pinnedVersion, base, options(), nil)
 	r.loaded(t)
 	r.router.Background = true
-	if _, err := r.dev.Change(context.Background(), describe("dum0", "x")); code(err) != codes.Unavailable {
-		t.Fatalf("err = %v", err)
+	if _, err := r.dev.Change(context.Background(), describe("dum0", "x")); err != nil {
+		t.Fatal(err)
 	}
-	if r.router.Saved() != 0 {
-		t.Error("saved a change whose outcome is unknown")
-	}
-	r.router.Background = false
-	if _, err := r.dev.Change(context.Background(), describe("dum1", "y")); code(err) != codes.FailedPrecondition {
-		t.Errorf("change while one is unconfirmed: %v", err)
+	if !strings.Contains(r.router.Config(), `"dum0":{"description":"x"}`) || r.router.Pending() || r.router.Saved() != 1 {
+		t.Errorf("router holds %s, pending %v, saved %d", r.router.Config(), r.router.Pending(), r.router.Saved())
 	}
 }
 

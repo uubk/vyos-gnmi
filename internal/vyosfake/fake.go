@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -34,9 +35,13 @@ type Router struct {
 	// DropConfigure closes the connection after a change is applied,
 	// without an answer.
 	DropConfigure bool
-	// Background makes the router answer a change as VyOS does while a
-	// change of its API waits, and drop the change.
+	// Background makes the router answer every change before it commits
+	// it, as VyOS does while a change of its API waits; it does so for a
+	// change of "service https" always. Restarting is how many requests
+	// after that answer get a 502, as while the API restarts; the next
+	// request finds the change committed.
 	Background bool
+	Restarting int
 	// OnConfirm and OnSave, when set, refuse the request with their error.
 	OnConfirm, OnSave func() error
 	// DropConfirm closes the connection after a confirm stops the timer,
@@ -54,10 +59,12 @@ type Router struct {
 	srv     *httptest.Server
 	version string
 
-	mu         sync.Mutex
-	doc        map[string]any
-	before     map[string]any
-	pending    bool
+	mu      sync.Mutex
+	doc     map[string]any
+	before  map[string]any
+	pending bool
+	// queued is a change answered before its commit.
+	queued     *queuedChange
 	minutes    int
 	saved      int
 	configures int
@@ -355,6 +362,19 @@ func (r *Router) serve(w http.ResponseWriter, req *http.Request) {
 		drop(w)
 		return
 	}
+	if r.queued != nil {
+		if r.Restarting > 0 {
+			r.Restarting--
+			w.WriteHeader(http.StatusBadGateway)
+			_, _ = w.Write([]byte("<html><head><title>502 Bad Gateway</title></head></html>"))
+			return
+		}
+		q := r.queued
+		r.queued = nil
+		if err := r.apply(q.cmds, q.minutes); err != nil {
+			r.t.Errorf("vyosfake: the change committed in the background fails: %v", err)
+		}
+	}
 	switch req.URL.Path {
 	case "/info":
 		succeed(w, map[string]string{"version": r.version, "hostname": "vyos", "banner": ""})
@@ -435,7 +455,8 @@ func (r *Router) configure(w http.ResponseWriter, body []byte) {
 			return
 		}
 	}
-	if r.Background {
+	if r.Background || slices.ContainsFunc(cmds, func(c native.Command) bool { return len(c.Path) >= 2 && c.Path[0] == "service" && c.Path[1] == "https" }) {
+		r.queued = &queuedChange{cmds: cmds, minutes: q.ConfirmTime}
 		succeed(w, "Requested HTTP API server configuration change; commit will be called in the background")
 		return
 	}
@@ -453,6 +474,11 @@ func (r *Router) configure(w http.ResponseWriter, body []byte) {
 		return
 	}
 	succeed(w, "")
+}
+
+type queuedChange struct {
+	cmds    []native.Command
+	minutes int
 }
 
 func (r *Router) configFile(w http.ResponseWriter, body []byte) {

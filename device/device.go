@@ -39,7 +39,9 @@ type Options struct {
 	// Reread is how often the router is read again; 5 minutes when 0.
 	Reread time.Duration
 	// Retry is the delay before the first new attempt after a read that
-	// failed; it doubles up to 30 seconds. One second when 0.
+	// failed, doubling up to 30 seconds, and between the attempts to reach
+	// the router while it commits a change after its answer. One second
+	// when 0.
 	Retry time.Duration
 	// Guard is the commit-confirm window in minutes; 0 turns the guard off.
 	Guard int
