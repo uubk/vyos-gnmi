@@ -10,6 +10,11 @@ router's certificate, make sure the gateway trusts both the current and the new 
 certificate against its host's CAs unless `tls-insecure` is set). Otherwise it cannot confirm the change, and the
 router reverts it.
 
+Changing the key the gateway signs in with (the entry of `service https api keys id` that `api-key-id` names,
+`gnmi` unless stated) changes the gateway's key in the same change: it confirms with the new key and then keeps it
+in its secrets. Should the gateway stop in between, it can no longer read the router: write the key the router holds
+to the gateway's secrets as `api-key.<target name>` and restart it.
+
 Build with `make build`, or use `ghcr.io/uubk/vyos-gnmi`. Run `vyos-gnmi -h` for its flags.
 
 Status: pre-alpha. Not affiliated with VyOS or Sentrium.

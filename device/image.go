@@ -12,6 +12,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	data "github.com/uubk/gnxi-kit/tree"
 	"github.com/uubk/vyos-gnmi/vyosapi"
 )
 
@@ -131,7 +132,7 @@ func (d *Device) Reboot(ctx context.Context, delay time.Duration, force bool) er
 }
 
 // zonePath is the router's time zone, UTC when not set.
-var zonePath = []string{"system", "time-zone"}
+var zonePath = []data.Elem{{Name: "system"}, {Name: "time-zone"}}
 
 // ScheduledShutdown returns the reboot or poweroff the router has
 // scheduled, nil for none. An error carries a gRPC status.

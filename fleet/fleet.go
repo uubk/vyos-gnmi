@@ -42,6 +42,7 @@ const (
 	defaultGuard     = 2 * time.Minute
 	defaultStatePoll = 10 * time.Second
 	defaultStateMax  = 10000
+	defaultAPIKeyID  = "gnmi"
 )
 
 func leaf(name string, base schema.Base, help string) *schema.Node {
@@ -77,6 +78,7 @@ func shared() []*schema.Node {
 		leaf("state-poll", schema.String, "How often to read the state of the interfaces, BGP and IPsec from the router's GraphQL API, a duration; the system is read every second time, neighbours, routes, the BGP table and DHCP every third, LLDP every sixth; 0 serves no state; "+unless(defaultStatePoll)),
 		leaf("state-max-routes", schema.Uint32, "The most routes of one address family whose table is read; above it only the counts are served; 0 reads no table; "+strconv.Itoa(defaultStateMax)+" unless stated"),
 		leaf("state-max-bgp-prefixes", schema.Uint32, "The most prefixes of one address family whose BGP table is read; above it only their number is served; 0 reads no table; "+strconv.Itoa(defaultStateMax)+" unless stated"),
+		leaf("api-key-id", schema.String, "The entry of \"service https api keys id\" that holds the gateway's API key: a change of its key changes the gateway's along with the router's; \""+defaultAPIKeyID+"\" unless stated"),
 	}
 }
 
@@ -107,6 +109,7 @@ type Members struct {
 	StatePoll           *string `json:"state-poll,omitempty"`
 	StateMaxRoutes      *uint32 `json:"state-max-routes,omitempty"`
 	StateMaxBGPPrefixes *uint32 `json:"state-max-bgp-prefixes,omitempty"`
+	APIKeyID            *string `json:"api-key-id,omitempty"`
 }
 
 // Entry is a target as the targets file states it: its name, address and
@@ -153,6 +156,8 @@ type Target struct {
 	// StateMaxBGPPrefixes is the most prefixes of one address family whose BGP
 	// table is read.
 	StateMaxBGPPrefixes int
+	// APIKeyID is the entry of the router's API keys that holds APIKey.
+	APIKeyID string
 }
 
 // or is own where it is stated, else what the defaults state.
@@ -178,6 +183,7 @@ func (m Members) over(def *Members) Members {
 		StatePoll:           or(m.StatePoll, def.StatePoll),
 		StateMaxRoutes:      or(m.StateMaxRoutes, def.StateMaxRoutes),
 		StateMaxBGPPrefixes: or(m.StateMaxBGPPrefixes, def.StateMaxBGPPrefixes),
+		APIKeyID:            or(m.APIKeyID, def.APIKeyID),
 	}
 }
 
@@ -217,6 +223,12 @@ func (m Members) check(t *Target) error {
 	if m.StateMaxBGPPrefixes != nil {
 		t.StateMaxBGPPrefixes = int(*m.StateMaxBGPPrefixes)
 	}
+	if m.APIKeyID != nil {
+		if !name.MatchString(*m.APIKeyID) {
+			return fmt.Errorf("api-key-id takes letters, digits, '.', '_' and '-', not %q", *m.APIKeyID)
+		}
+		t.APIKeyID = *m.APIKeyID
+	}
 	return nil
 }
 
@@ -225,7 +237,7 @@ func (m Members) check(t *Target) error {
 func builtin() Target {
 	return Target{
 		Reread: defaultReread, Save: true, Guard: int(defaultGuard / time.Minute), StatePoll: defaultStatePoll,
-		StateMaxRoutes: defaultStateMax, StateMaxBGPPrefixes: defaultStateMax,
+		StateMaxRoutes: defaultStateMax, StateMaxBGPPrefixes: defaultStateMax, APIKeyID: defaultAPIKeyID,
 	}
 }
 

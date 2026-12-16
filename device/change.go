@@ -30,7 +30,12 @@ const (
 var errPending = status.Error(codes.FailedPrecondition, "an unconfirmed change is pending: the router reverts it by itself, try again after the commit-confirm window")
 
 // actionPath is where the router says how it reverts an unconfirmed commit.
-var actionPath = []string{"system", "config-management", "commit-confirm", "action"}
+var actionPath = []data.Elem{{Name: "system"}, {Name: "config-management"}, {Name: "commit-confirm"}, {Name: "action"}}
+
+// keyPath is where the router holds the API key of the entry id.
+func keyPath(id string) []data.Elem {
+	return []data.Elem{{Name: "service"}, {Name: "https"}, {Name: "api"}, {Name: "keys"}, {Name: "id", Keys: map[string]string{"name": id}}, {Name: "key"}}
+}
 
 // Change reads the configuration, makes the router hold what edit returns
 // for it, and returns the configuration read back. An error carries a gRPC
@@ -70,6 +75,25 @@ func (d *Device) Change(ctx context.Context, edit func(*data.Node) (*data.Node, 
 			"the router reverts an unconfirmed commit by reboot, or would after this change: keep \"set system config-management commit-confirm action reload\" configured on it, or state allow-reboot for the router in the targets file")
 	}
 
+	// The client's key changes with the router's: VyOS takes the new one
+	// once it has committed the change.
+	oldKey, newKey := d.api.Key(), ""
+	if d.o.KeyID != "" {
+		was, _ := leaf(before.Tree, keyPath(d.o.KeyID))
+		if is, ok := leaf(wanted, keyPath(d.o.KeyID)); ok && is != was {
+			newKey = is
+		}
+	}
+	var saveKey func(context.Context, string) error
+	if newKey != "" && d.o.HoldKey != nil {
+		save, release, err := d.o.HoldKey(ctx)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
+		saveKey = save
+	}
+
 	// Nothing is sent once ctx ends.
 	if err := ctx.Err(); err != nil {
 		return nil, status.FromContextError(err).Err()
@@ -91,6 +115,9 @@ func (d *Device) Change(ctx context.Context, edit func(*data.Node) (*data.Node, 
 		d.unconfirmed()
 		return nil, status.Errorf(codes.Unavailable, "the change was sent and its outcome is unknown: %v", err)
 	}
+	if newKey != "" {
+		d.api.SetKey(newKey)
+	}
 	var after *data.Snapshot
 	if background {
 		after, err = d.afterRestart(ctx)
@@ -98,12 +125,26 @@ func (d *Device) Change(ctx context.Context, edit func(*data.Node) (*data.Node, 
 		after, err = d.confirmed(ctx)
 	}
 	if err != nil {
+		// With the guard the router reverts the change, its key with it.
+		if newKey != "" && d.o.Guard > 0 {
+			d.api.SetKey(oldKey)
+		}
 		return nil, err
+	}
+	var keyErr error
+	if saveKey != nil {
+		if err := saveKey(ctx, newKey); err != nil {
+			d.log.Error("the router holds a new API key the gateway cannot keep: it loses the router when it restarts", "err", err)
+			keyErr = status.Errorf(codes.Internal, "the change holds but its new API key cannot be kept, the gateway loses the router when it restarts: %v", err)
+		}
 	}
 	d.clearStale()
 	d.reportDifference(wanted, after.Tree)
 	if err := d.save(ctx); err != nil {
 		return nil, err
+	}
+	if keyErr != nil {
+		return nil, keyErr
 	}
 	return after, nil
 }
@@ -287,13 +328,10 @@ func revertsByReload(tree *data.Node) bool {
 	return ok && action == actionReload
 }
 
-// leaf is the value of the leaf at the path of names under the root of
-// tree, false when it has none.
-func leaf(tree *data.Node, names []string) (string, bool) {
-	elems := []data.Elem{{Name: tree.Schema().Name}}
-	for _, name := range names {
-		elems = append(elems, data.Elem{Name: name})
-	}
+// leaf is the value of the leaf at the path under the root of tree, false
+// when it has none.
+func leaf(tree *data.Node, path []data.Elem) (string, bool) {
+	elems := append([]data.Elem{{Name: tree.Schema().Name}}, path...)
 	p, err := data.Resolve(tree.Schema(), elems)
 	if err != nil {
 		return "", false

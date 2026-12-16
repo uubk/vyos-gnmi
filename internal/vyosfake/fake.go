@@ -203,10 +203,11 @@ func (r *Router) ConfirmMinutes() int {
 }
 
 // Expire lets the commit-confirm timer fire: the router holds again what
-// it held before the change.
+// it held before the change, and drops one it answered before committing.
 func (r *Router) Expire() {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	r.queued = nil
 	if r.pending {
 		r.doc, r.pending = r.before, false
 	}
@@ -383,7 +384,7 @@ func (r *Router) serve(w http.ResponseWriter, req *http.Request) {
 		r.graphql(w, req)
 		return
 	}
-	if req.FormValue("key") != r.Key {
+	if !r.accepts(req.FormValue("key")) {
 		fail(w, http.StatusUnauthorized, "Valid API key is required")
 		return
 	}
@@ -474,6 +475,26 @@ func (r *Router) configure(w http.ResponseWriter, body []byte) {
 		return
 	}
 	succeed(w, "")
+}
+
+// accepts reports whether the router takes key: one of its "service https
+// api keys", or Key while it holds none.
+func (r *Router) accepts(key string) bool {
+	var ids any = r.doc
+	for _, name := range []string{"service", "https", "api", "keys", "id"} {
+		m, _ := ids.(map[string]any)
+		ids = m[name]
+	}
+	entries, _ := ids.(map[string]any)
+	if len(entries) == 0 {
+		return key == r.Key
+	}
+	for _, e := range entries {
+		if m, ok := e.(map[string]any); ok && m["key"] == key {
+			return true
+		}
+	}
+	return false
 }
 
 type queuedChange struct {

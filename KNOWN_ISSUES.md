@@ -83,8 +83,15 @@ on 2026.11.26-0016-rolling.
   once it can read the router, retrying within the change timeout. It
   reaches the router only as the change leaves it: before a change of the
   router's certificate, the gateway's host has to trust the current and
-  the new one; a change of the listen address or of the gateway's API key
-  cuts it off. Not reached, the change is reported as Unavailable and the
+  the new one; a change of the listen address cuts it off.
+- A change of the key of the router's API key entry that `api-key-id`
+  names (`gnmi` unless stated) changes the gateway's key with it: the
+  gateway confirms with the new key and writes it to its secrets once the
+  change holds. A gateway that stops between the commit and that write
+  is left with a key the router no longer takes, or, when it stops before
+  the confirm, the router reverts. Either way it cannot read the router:
+  put the key the router holds into the gateway's secrets as
+  `api-key.<name>` and restart it. Infra's Secrets hold both values. Not reached, the change is reported as Unavailable and the
   router reverts it. Without guard the change is reported once the router
   answers, possibly before its commit ends.
 - Commit-confirm with a change of `service https` once left a `KeyError:

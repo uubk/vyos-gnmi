@@ -15,6 +15,7 @@ import (
 	"net/http/httptrace"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -52,7 +53,9 @@ const (
 
 type Client struct {
 	baseURL string
-	key     string
+	// mu guards key and keyForms, which SetKey changes.
+	mu  sync.RWMutex
+	key string
 	// keyForms are the key as it is and as a request carries it inside a
 	// JSON string, once and twice escaped; longest first.
 	keyForms []string
@@ -80,6 +83,20 @@ func New(baseURL, key string, httpClient *http.Client) *Client {
 	return &Client{baseURL: strings.TrimRight(baseURL, "/"), key: key, keyForms: keyForms(key), http: &hc, slow: &slow}
 }
 
+// SetKey makes the requests from now on carry key.
+func (c *Client) SetKey(key string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.key, c.keyForms = key, keyForms(key)
+}
+
+// Key is the key requests carry.
+func (c *Client) Key() string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.key
+}
+
 func keyForms(key string) []string {
 	if key == "" {
 		return nil
@@ -102,6 +119,8 @@ func keyForms(key string) []string {
 // redact replaces the key in text from the router, should it echo the
 // request.
 func (c *Client) redact(text string) string {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
 	for _, form := range c.keyForms {
 		text = strings.ReplaceAll(text, form, keyMarker)
 	}
@@ -290,7 +309,7 @@ func (c *Client) postWith(ctx context.Context, hc *http.Client, endpoint string,
 	if err := form.WriteField("data", string(encoded)); err != nil {
 		return nil, err
 	}
-	if err := form.WriteField("key", c.key); err != nil {
+	if err := form.WriteField("key", c.Key()); err != nil {
 		return nil, err
 	}
 	if err := form.Close(); err != nil {

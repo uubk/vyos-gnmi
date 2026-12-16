@@ -3,6 +3,7 @@ package device_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -414,6 +415,89 @@ func TestOwnAPIChangeUnreached(t *testing.T) {
 	}
 	if _, err := r.dev.Change(context.Background(), describe("dum1", "y")); code(err) != codes.FailedPrecondition {
 		t.Errorf("change while one is unconfirmed: %v", err)
+	}
+}
+
+// withKey is a router configuration whose API key gnmi is key.
+func withKey(key string) string {
+	return `{` + reload + `,"service":{"https":{"api":{"keys":{"id":{"gnmi":{"key":"` + key + `"}}}}}}}`
+}
+
+// setKey is an edit that sets the API key gnmi.
+func setKey(key string) func(*data.Node) (*data.Node, error) {
+	return func(tree *data.Node) (*data.Node, error) {
+		p, err := data.Resolve(vyos.Pinned().Root, []data.Elem{{Name: "vyos"}, {Name: "service"}, {Name: "https"}, {Name: "api"}, {Name: "keys"},
+			{Name: "id", Keys: map[string]string{"name": "gnmi"}}, {Name: "key"}})
+		if err != nil {
+			return nil, err
+		}
+		v, err := data.ParseScalar(p, key)
+		if err != nil {
+			return nil, err
+		}
+		return data.Update(tree, p, v)
+	}
+}
+
+// keyHolder records the keys a change of the client's key saves.
+type keyHolder struct {
+	held, released int
+	saved          []string
+}
+
+func (h *keyHolder) hold(context.Context) (func(context.Context, string) error, func(), error) {
+	h.held++
+	return func(_ context.Context, key string) error { h.saved = append(h.saved, key); return nil }, func() { h.released++ }, nil
+}
+
+// A change of the key the gateway signs in with switches the gateway to the
+// new key once the router takes it, and keeps it.
+func TestOwnKeyChange(t *testing.T) {
+	var h keyHolder
+	o := options()
+	o.KeyID, o.HoldKey = "gnmi", h.hold
+	r := start(t, pinnedVersion, base, o, func(router *vyosfake.Router) { router.SetConfig(withKey(router.Key)) })
+	r.loaded(t)
+	r.router.Restarting = 2
+	if _, err := r.dev.Change(context.Background(), setKey("new-key")); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(r.router.Config(), `"key":"new-key"`) || r.router.Pending() || r.router.Saved() != 1 {
+		t.Errorf("router holds %s, pending %v, saved %d", r.router.Config(), r.router.Pending(), r.router.Saved())
+	}
+	if h.held != 1 || h.released != 1 || !slices.Equal(h.saved, []string{"new-key"}) {
+		t.Errorf("held %d, released %d, saved %v", h.held, h.released, h.saved)
+	}
+	// The next change goes with the new key, which alone the router takes.
+	if _, err := r.dev.Change(context.Background(), describe("dum0", "x")); err != nil {
+		t.Errorf("the next change: %v", err)
+	}
+	// A change of another key, or of none, leaves the gateway's alone.
+	if _, err := r.dev.Change(context.Background(), describe("dum0", "y")); err != nil || h.held != 1 {
+		t.Errorf("err %v, held %d", err, h.held)
+	}
+}
+
+// A change of the key that the router reverts leaves the gateway with the
+// old key, which the router takes again.
+func TestOwnKeyChangeReverted(t *testing.T) {
+	var h keyHolder
+	o := options()
+	o.KeyID, o.HoldKey = "gnmi", h.hold
+	r := start(t, pinnedVersion, base, o, func(router *vyosfake.Router) { router.SetConfig(withKey(router.Key)) })
+	r.loaded(t)
+	r.router.Restarting = 1 << 30
+	if _, err := r.dev.Change(context.Background(), setKey("new-key")); code(err) != codes.Unavailable {
+		t.Fatalf("err = %v", err)
+	}
+	if len(h.saved) != 0 || h.released != 1 {
+		t.Errorf("saved %v, released %d", h.saved, h.released)
+	}
+	r.router.Restarting = 0
+	r.router.Expire()
+	r.clock.Advance(time.Hour)
+	if _, err := r.dev.Change(context.Background(), describe("dum0", "x")); err != nil {
+		t.Errorf("a change with the old key: %v", err)
 	}
 }
 
