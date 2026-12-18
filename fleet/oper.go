@@ -7,7 +7,7 @@ import (
 
 	"github.com/uubk/gnxi-kit/v2/schema"
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/device"
+	"github.com/uubk/vyos-gnmi/v2/device"
 )
 
 func dateLeaf(name, help string) *schema.Node {

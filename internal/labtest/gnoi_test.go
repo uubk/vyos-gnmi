@@ -16,7 +16,7 @@ import (
 	tpb "github.com/openconfig/gnoi/types"
 
 	"github.com/uubk/gnxi-kit/v2/testkit"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 const (

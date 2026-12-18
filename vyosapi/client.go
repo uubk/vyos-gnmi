@@ -19,7 +19,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	native "github.com/uubk/vyos-gnmi/data"
+	native "github.com/uubk/vyos-gnmi/v2/data"
 )
 
 // requestTimeout bounds one request; a commit that restarts services takes

@@ -15,10 +15,10 @@ import (
 
 	"github.com/uubk/gnxi-kit/v2/gnmitest"
 	"github.com/uubk/gnxi-kit/v2/testkit"
-	"github.com/uubk/vyos-gnmi/fleet"
-	"github.com/uubk/vyos-gnmi/internal/targettest"
-	vyos "github.com/uubk/vyos-gnmi/schema"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/fleet"
+	"github.com/uubk/vyos-gnmi/v2/internal/targettest"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 const (

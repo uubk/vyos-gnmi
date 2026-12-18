@@ -7,7 +7,7 @@ import (
 
 	"google.golang.org/grpc/codes"
 
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
 )
 
 const unanswered = `PING 192.0.2.99 (192.0.2.99) 56(84) bytes of data.

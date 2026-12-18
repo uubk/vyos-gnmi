@@ -16,7 +16,7 @@ import (
 	"github.com/uubk/gnxi-kit/v2/auth"
 	"github.com/uubk/gnxi-kit/v2/gnmi"
 	"github.com/uubk/gnxi-kit/v2/gnsi"
-	"github.com/uubk/vyos-gnmi/gnoi"
+	"github.com/uubk/vyos-gnmi/v2/gnoi"
 )
 
 // credentialsPoll is how often the credentials file is checked for changes.

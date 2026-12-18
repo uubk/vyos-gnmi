@@ -23,12 +23,12 @@ import (
 	"github.com/uubk/gnxi-kit/v2/metrics"
 	"github.com/uubk/gnxi-kit/v2/target"
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/device"
-	"github.com/uubk/vyos-gnmi/fleet"
-	"github.com/uubk/vyos-gnmi/gnoi"
-	vyos "github.com/uubk/vyos-gnmi/schema"
-	"github.com/uubk/vyos-gnmi/state"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/device"
+	"github.com/uubk/vyos-gnmi/v2/fleet"
+	"github.com/uubk/vyos-gnmi/v2/gnoi"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
+	"github.com/uubk/vyos-gnmi/v2/state"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 // errNoTarget answers a call that names no router.

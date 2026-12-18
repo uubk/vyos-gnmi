@@ -23,11 +23,11 @@ import (
 	"github.com/uubk/gnxi-kit/v2/gnmitest"
 	"github.com/uubk/gnxi-kit/v2/store"
 	"github.com/uubk/gnxi-kit/v2/testkit"
-	native "github.com/uubk/vyos-gnmi/data"
-	"github.com/uubk/vyos-gnmi/fleet"
-	"github.com/uubk/vyos-gnmi/internal/targettest"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	native "github.com/uubk/vyos-gnmi/v2/data"
+	"github.com/uubk/vyos-gnmi/v2/fleet"
+	"github.com/uubk/vyos-gnmi/v2/internal/targettest"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 // testDefaults are the members of the defaults of the targets files of these

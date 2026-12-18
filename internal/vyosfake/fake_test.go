@@ -11,9 +11,9 @@ import (
 	"testing"
 
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	native "github.com/uubk/vyos-gnmi/data"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	native "github.com/uubk/vyos-gnmi/v2/data"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 func TestExpire(t *testing.T) {

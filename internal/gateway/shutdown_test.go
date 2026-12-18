@@ -13,11 +13,11 @@ import (
 	"google.golang.org/grpc/status"
 
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	native "github.com/uubk/vyos-gnmi/data"
-	"github.com/uubk/vyos-gnmi/device"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	vyos "github.com/uubk/vyos-gnmi/schema"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	native "github.com/uubk/vyos-gnmi/v2/data"
+	"github.com/uubk/vyos-gnmi/v2/device"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 // newTracked is a tracked device of a fake router, without guard.

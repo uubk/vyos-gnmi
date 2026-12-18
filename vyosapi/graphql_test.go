@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 func TestQuery(t *testing.T) {

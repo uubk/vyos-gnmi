@@ -8,7 +8,7 @@ import (
 	"github.com/uubk/gnxi-kit/v2/tree"
 
 	"github.com/uubk/gnxi-kit/v2/schema"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 // FromVyOS builds the tree of a configuration as the router's API gives it

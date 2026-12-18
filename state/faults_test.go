@@ -17,8 +17,8 @@ import (
 
 	"github.com/uubk/gnxi-kit/v2/testkit"
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 func TestPollerCauses(t *testing.T) {

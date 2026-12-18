@@ -8,7 +8,7 @@ import (
 
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
 	"github.com/uubk/gnxi-kit/v2/gnmitest"
-	"github.com/uubk/vyos-gnmi/vyostest"
+	"github.com/uubk/vyos-gnmi/v2/vyostest"
 	"google.golang.org/grpc"
 )
 

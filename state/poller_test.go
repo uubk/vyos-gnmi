@@ -12,7 +12,7 @@ import (
 	"github.com/uubk/gnxi-kit/v2/schema"
 	"github.com/uubk/gnxi-kit/v2/testkit"
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 const testBase = 10 * time.Millisecond

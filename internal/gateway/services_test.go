@@ -11,9 +11,9 @@ import (
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
 
 	"github.com/uubk/gnxi-kit/v2/gnmitest"
-	"github.com/uubk/vyos-gnmi/internal/statetest"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	"github.com/uubk/vyos-gnmi/v2/internal/statetest"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 // allModels are the models the gateway serves, in its order.

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/uubk/vyos-gnmi/internal/vyosconf"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosconf"
 )
 
 func main() {

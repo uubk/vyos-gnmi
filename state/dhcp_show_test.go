@@ -10,8 +10,8 @@ import (
 	"testing"
 
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/internal/statetest"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/internal/statetest"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 // The made-up tables of the show commands.

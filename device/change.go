@@ -11,8 +11,8 @@ import (
 	"google.golang.org/grpc/status"
 
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	native "github.com/uubk/vyos-gnmi/data"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	native "github.com/uubk/vyos-gnmi/v2/data"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 const (

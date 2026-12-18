@@ -9,7 +9,7 @@ import (
 	kitaccess "github.com/uubk/gnxi-kit/v2/access"
 	"github.com/uubk/gnxi-kit/v2/auth"
 	"github.com/uubk/gnxi-kit/v2/metrics"
-	"github.com/uubk/vyos-gnmi/fleet"
+	"github.com/uubk/vyos-gnmi/v2/fleet"
 )
 
 type options struct {

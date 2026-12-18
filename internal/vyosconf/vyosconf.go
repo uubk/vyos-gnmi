@@ -11,10 +11,10 @@ import (
 	"strings"
 
 	"github.com/uubk/gnxi-kit/v2/schema"
-	"github.com/uubk/vyos-gnmi/defs"
-	"github.com/uubk/vyos-gnmi/fleet"
-	vyos "github.com/uubk/vyos-gnmi/schema"
-	"github.com/uubk/vyos-gnmi/state"
+	"github.com/uubk/vyos-gnmi/v2/defs"
+	"github.com/uubk/vyos-gnmi/v2/fleet"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
+	"github.com/uubk/vyos-gnmi/v2/state"
 )
 
 const usage = `usage:

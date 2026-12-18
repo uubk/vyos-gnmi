@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/uubk/gnxi-kit/v2/gnmitest"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 // What the lab routers are set up with for IPsec and DHCP.

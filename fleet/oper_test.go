@@ -5,8 +5,8 @@ import (
 	"time"
 
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/device"
-	"github.com/uubk/vyos-gnmi/fleet"
+	"github.com/uubk/vyos-gnmi/v2/device"
+	"github.com/uubk/vyos-gnmi/v2/fleet"
 )
 
 func TestStateTree(t *testing.T) {

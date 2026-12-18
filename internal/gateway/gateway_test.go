@@ -17,10 +17,10 @@ import (
 
 	"github.com/uubk/gnxi-kit/v2/gnmitest"
 	"github.com/uubk/gnxi-kit/v2/testkit"
-	"github.com/uubk/vyos-gnmi/internal/statetest"
-	"github.com/uubk/vyos-gnmi/internal/targettest"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	"github.com/uubk/vyos-gnmi/v2/internal/statetest"
+	"github.com/uubk/vyos-gnmi/v2/internal/targettest"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 )
