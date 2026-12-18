@@ -2,7 +2,9 @@ package gateway
 
 import (
 	"context"
+	"crypto/sha256"
 	"crypto/tls"
+	"crypto/x509"
 	"fmt"
 	"log/slog"
 	"maps"
@@ -15,12 +17,12 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/gnxi-kit/auth"
-	"github.com/uubk/gnxi-kit/gnmi"
-	kitgnoi "github.com/uubk/gnxi-kit/gnoi"
-	"github.com/uubk/gnxi-kit/metrics"
-	"github.com/uubk/gnxi-kit/target"
-	data "github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/auth"
+	"github.com/uubk/gnxi-kit/v2/gnmi"
+	kitgnoi "github.com/uubk/gnxi-kit/v2/gnoi"
+	"github.com/uubk/gnxi-kit/v2/metrics"
+	"github.com/uubk/gnxi-kit/v2/target"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/vyos-gnmi/device"
 	"github.com/uubk/vyos-gnmi/fleet"
 	"github.com/uubk/vyos-gnmi/gnoi"
@@ -132,7 +134,22 @@ func modelsOf(s *vyos.Config, targets []fleet.Target) []string {
 func (f *routerSet) newRouter(t fleet.Target, pending time.Time) *router {
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.DialContext = (&net.Dialer{Timeout: dialTimeout}).DialContext
-	if t.TLSInsecure {
+	switch {
+	case t.CertSHA256 != "":
+		transport.TLSClientConfig = &tls.Config{
+			InsecureSkipVerify: true, //nolint:gosec // The leaf pin replaces CA and hostname checks.
+			VerifyConnection: func(s tls.ConnectionState) error {
+				if fmt.Sprintf("%x", sha256.Sum256(s.PeerCertificates[0].Raw)) != t.CertSHA256 {
+					return fmt.Errorf("router certificate SHA-256 mismatch")
+				}
+				return nil
+			},
+		}
+	case t.CA != "":
+		roots := x509.NewCertPool()
+		roots.AppendCertsFromPEM([]byte(t.CA)) // Fleet validation requires a certificate in the PEM.
+		transport.TLSClientConfig = &tls.Config{RootCAs: roots}
+	case t.TLSInsecure:
 		transport.TLSClientConfig = &tls.Config{InsecureSkipVerify: true} //nolint:gosec // asked for with tls-insecure
 	}
 	api := vyosapi.New(t.Address, t.APIKey, &http.Client{Transport: transport})

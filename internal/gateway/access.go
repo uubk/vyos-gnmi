@@ -11,12 +11,11 @@ import (
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
 	crpb "github.com/openconfig/gnsi/credentialz"
 	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/credentials/insecure"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/auth"
-	"github.com/uubk/gnxi-kit/gnmi"
-	"github.com/uubk/gnxi-kit/gnsi"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/auth"
+	"github.com/uubk/gnxi-kit/v2/gnmi"
+	"github.com/uubk/gnxi-kit/v2/gnsi"
 	"github.com/uubk/vyos-gnmi/gnoi"
 )
 
@@ -40,13 +39,9 @@ type access struct {
 	store *auth.Store
 }
 
-// newAccess lets in the callers loaded lets in. serverTLS is the server
-// TLS, nil for none; account, when not nil, is told of each call.
+// newAccess lets in the callers loaded lets in. Account is told of each call.
 func newAccess(o options, loaded kitaccess.Access, log *slog.Logger, serverTLS *tls.Config, account func(context.Context, auth.Call)) access {
-	a := access{creds: insecure.NewCredentials(), store: loaded.Credentials}
-	if serverTLS != nil {
-		a.creds = credentials.NewTLS(serverTLS)
-	}
+	a := access{creds: credentials.NewTLS(serverTLS), store: loaded.Credentials}
 	a.gate = auth.New(auth.Options{
 		Certificates:    loaded.Certificates(),
 		CertificateRole: o.places.CertRole,
@@ -82,15 +77,9 @@ func targeted() map[string]bool {
 
 // warn logs what the access leaves open.
 func (a access) warn(o options, log *slog.Logger) {
-	if o.places.Insecure {
-		log.Warn("serving without TLS")
-	}
-	switch {
-	case !a.gate.Enabled():
+	if !a.gate.Enabled() {
 		log.Warn("serving without authentication on a loopback address: every process of this host has the role admin, "+
 			"which changes the router, reads the secrets of its configuration and replaces its software; the credentials of -"+kitaccess.FlagSecrets+" and the client CAs of -"+kitaccess.FlagTLS+" authenticate clients",
 			"listen", o.places.Listen)
-	case o.places.Insecure && a.store != nil:
-		log.Warn("tokens and passwords cross in clear text: the gateway serves without TLS")
 	}
 }

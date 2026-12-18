@@ -19,12 +19,11 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/testkit"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	vyos "github.com/uubk/vyos-gnmi/schema"
@@ -77,7 +76,7 @@ func (m metadataCreds) GetRequestMetadata(context.Context, ...string) (map[strin
 	return m, nil
 }
 
-func (metadataCreds) RequireTransportSecurity() bool { return false }
+func (metadataCreds) RequireTransportSecurity() bool { return true }
 
 func bearerToken(token string) metadataCreds {
 	return metadataCreds{"authorization": "Bearer " + token}
@@ -146,19 +145,14 @@ func calls(t *testing.T, c gpb.GNMIClient) [4]error {
 	return errs
 }
 
-// dial returns a client of the gateway at addr that trusts roots, nil for a
-// gateway without TLS.
+// dial returns a client of the gateway at addr that trusts roots.
 func dial(t *testing.T, addr string, roots *x509.CertPool, c client) gpb.GNMIClient {
 	t.Helper()
-	creds := insecure.NewCredentials()
-	if roots != nil {
-		cfg := &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}
-		if c.cert != nil {
-			cfg.Certificates = []tls.Certificate{*c.cert}
-		}
-		creds = credentials.NewTLS(cfg)
+	cfg := &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12}
+	if c.cert != nil {
+		cfg.Certificates = []tls.Certificate{*c.cert}
 	}
-	opts := append(targettest.Target(testTarget), grpc.WithTransportCredentials(creds))
+	opts := append(targettest.Target(testTarget), grpc.WithTransportCredentials(credentials.NewTLS(cfg)))
 	if c.md != nil {
 		opts = append(opts, grpc.WithPerRPCCredentials(c.md))
 	}
@@ -212,7 +206,39 @@ func withRouter(t *testing.T, router *vyosfake.Router, shared targettest.Members
 // serves on.
 func serving(t *testing.T, router *vyosfake.Router, args []string, log io.Writer) string {
 	t.Helper()
-	args = append([]string{"-listen", "127.0.0.1:0"}, withRouter(t, router, targettest.Shared("guard", "0", "state-poll", "0"), args)...)
+	return serve(t, withRouter(t, router, targettest.Shared("guard", "0", "state-poll", "0"), args), log)
+}
+
+type tlsGateway struct {
+	addr  string
+	creds credentials.TransportCredentials
+}
+
+func (g tlsGateway) dial(t *testing.T, opts ...grpc.DialOption) *grpc.ClientConn {
+	t.Helper()
+	conn, err := grpc.NewClient(g.addr, append(opts, grpc.WithTransportCredentials(g.creds))...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close() })
+	return conn
+}
+
+func servingTLS(t *testing.T, router *vyosfake.Router, args []string, log io.Writer) tlsGateway {
+	t.Helper()
+	return serveTLS(t, withRouter(t, router, targettest.Shared("guard", "0", "state-poll", "0"), args), log)
+}
+
+func serveTLS(t *testing.T, args []string, log io.Writer) tlsGateway {
+	t.Helper()
+	dir := t.TempDir()
+	addr := serve(t, append([]string{"-tls", dir}, args...), log)
+	return tlsGateway{addr: addr, creds: targettest.TLSCredentials(t, dir)}
+}
+
+func serve(t *testing.T, args []string, log io.Writer) string {
+	t.Helper()
+	args = append([]string{"-listen", "127.0.0.1:0"}, args...)
 	ctx, cancel := context.WithCancel(context.Background())
 	addr := make(chan net.Addr, 1)
 	done := make(chan error, 1)
@@ -314,25 +340,9 @@ func TestAccess(t *testing.T) {
 			},
 		},
 		{
-			name: "tokens without TLS",
-			args: []string{"-insecure", "-secrets", credentialsFile(t)},
-			clients: []client{
-				{name: "no token", want: unknown},
-				{name: "a read-only token", md: bearerToken(tokenRead), want: readOnly},
-				{name: "a user and password", md: userPassword("alice", passAlice), want: readWrite},
-			},
-			logged: "tokens and passwords cross in clear text",
-		},
-		{
-			name:    "no authentication",
-			args:    []string{"-insecure"},
-			clients: []client{{name: "anyone", want: readWrite}, {name: "a token nobody asks for", md: bearerToken(tokenUnknown), want: readWrite}},
-			logged:  "serving without authentication",
-		},
-		{
 			name:    "TLS without authentication",
 			args:    secure,
-			clients: []client{{name: "anyone", want: readWrite}},
+			clients: []client{{name: "anyone", want: readWrite}, {name: "a token nobody asks for", md: bearerToken(tokenUnknown), want: readWrite}},
 			logged:  "serving without authentication",
 		},
 	}
@@ -341,12 +351,8 @@ func TestAccess(t *testing.T) {
 			router := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"r1"}}`)
 			var log testkit.Buffer
 			addr := serving(t, router, c.args, &log)
-			var roots *x509.CertPool
-			if c.args[0] != "-insecure" {
-				roots = p.ca.pool()
-			}
 			for _, cl := range c.clients {
-				errs := calls(t, dial(t, addr, roots, cl))
+				errs := calls(t, dial(t, addr, p.ca.pool(), cl))
 				for i, err := range errs {
 					if status.Code(err) != cl.want[i] {
 						t.Errorf("%s, %s: %v; want %v", cl.name, rpcNames[i], err, cl.want[i])
@@ -376,11 +382,10 @@ func TestAccess(t *testing.T) {
 // What the gateway refuses to start with.
 func TestAccessRefused(t *testing.T) {
 	for _, c := range []struct{ args, err string }{
-		{"-insecure -settings s -secrets k -client-cert-role root", "the roles are read-only, read-write and admin"},
+		{"-settings s -secrets k -client-cert-role root", "the roles are read-only, read-write and admin"},
 		// The secrets hold the API keys of the routers and the TLS its key.
-		{"-insecure -settings s -secrets configmap:gw", "name a Secret"},
+		{"-settings s -secrets configmap:gw", "name a Secret"},
 		{"-tls configmap:gw -settings s -secrets k", "name a Secret"},
-		{"-insecure", "no routers"},
 	} {
 		_, err := parseFlags(t.Context(), strings.Fields(c.args), io.Discard)
 		if err == nil || !strings.Contains(err.Error(), c.err) {
@@ -395,15 +400,12 @@ func TestAccessRefused(t *testing.T) {
 		args []string
 		err  string
 	}{
-		{"neither insecure nor TLS", nil, "TLS needs -tls"},
-		{"insecure and TLS", []string{"-insecure", "-tls", p.tls}, "-insecure excludes"},
-		{"cleartext without insecure", []string{"-tls", p.tls, "-allow-cleartext-credentials"}, "-allow-cleartext-credentials is for -insecure"},
-		{"a metrics address no listener takes", []string{"-insecure", "-metrics-listen", "bogus"}, "-metrics-listen"},
+		{"missing TLS", nil, "TLS needs -tls"},
+		{"a metrics address no listener takes", []string{"-tls", p.tls, "-metrics-listen", "bogus"}, "-metrics-listen"},
 		{"credentials without a line", []string{"-tls", p.tls, "-secrets", secretsWith(t, "# nobody\n")}, "hold no line"},
 		{"a line in error", []string{"-tls", p.tls, "-secrets", secretsWith(t, "token a read-only\n")}, "line 1"},
 		{"cert lines without CAs", []string{"-tls", p.tls, "-secrets", secretsWith(t, "cert ops read-write\n")}, "cert lines"},
-		{"CAs and no role", []string{"-tls", p.tlsCA, "-secrets", credentialsFile(t)}, "no certificate has a role"},
-		{"tokens in clear text", []string{"-insecure", "-secrets", credentialsFile(t), "-listen", ":0"}, "in clear text"},
+		{"CAs and no role", []string{"-tls", p.tlsCA}, "no certificate has a role"},
 		{"nobody off the host", []string{"-tls", p.tls, "-listen", ":0"}, "without authentication"},
 	} {
 		args := append([]string{"-listen", "127.0.0.1:0"}, withRouter(t, router, nil, c.args)...)

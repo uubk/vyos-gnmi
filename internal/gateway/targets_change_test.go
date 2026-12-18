@@ -2,7 +2,10 @@ package gateway
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/pem"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"reflect"
@@ -14,13 +17,12 @@ import (
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/store"
-	"github.com/uubk/gnxi-kit/testkit"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/store"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	native "github.com/uubk/vyos-gnmi/data"
 	"github.com/uubk/vyos-gnmi/fleet"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
@@ -100,14 +102,79 @@ func inFile(t *testing.T, places kitaccess.Places) []fleet.Target {
 }
 
 // asAdmin is a client of the gateway at addr whose calls carry token.
-func asAdmin(t *testing.T, addr, token string) gpb.GNMIClient {
+func asAdmin(t *testing.T, addr tlsGateway, token string) gpb.GNMIClient {
 	t.Helper()
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithPerRPCCredentials(bearerToken(token)))
-	if err != nil {
-		t.Fatal(err)
+	return gpb.NewGNMIClient(addr.dial(t, grpc.WithPerRPCCredentials(bearerToken(token))))
+}
+
+func TestBootstrapTargets(t *testing.T) {
+	one := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"one"}}`)
+	ca := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: one.Certificate().Raw}))
+	pin := fmt.Sprintf("%X", sha256.Sum256(one.Certificate().Raw))
+	var log testkit.Buffer
+	settings := t.TempDir()
+	secrets := credentialsFile(t, "token root admin "+tokenAdmin)
+	addr := serveTLS(t, []string{"-settings", settings, "-secrets", secrets}, &log)
+	root, ctx := asAdmin(t, addr, tokenAdmin), t.Context()
+	places := kitaccess.Places{Settings: store.Dir(settings), Secrets: store.Dir(secrets)}
+	if _, err := places.Settings.Load(ctx, targetsKey); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("targets file before the first Set: %v", err)
 	}
-	t.Cleanup(func() { conn.Close() })
-	return gpb.NewGNMIClient(conn)
+	set := func(updates ...*gpb.Update) error {
+		_, err := root.Set(ctx, &gpb.SetRequest{Prefix: &gpb.Path{Target: ""}, Update: updates})
+		return err
+	}
+	update := func(path, value string) *gpb.Update {
+		return &gpb.Update{Path: gnmitest.Path("/gateway/" + path), Val: stringVal(value)}
+	}
+	waitForRead := func(name string) {
+		t.Helper()
+		testkit.Eventually(t, "the fake router's host name via "+name, func() bool {
+			resp, err := root.Get(ctx, &gpb.GetRequest{Prefix: &gpb.Path{Target: name}, Path: []*gpb.Path{gnmitest.Path("/vyos/system/host-name")}})
+			return err == nil && gnmitest.Value(resp.Notification[0].Update[0].Val) == `"one"`
+		})
+	}
+	if err := set(update("defaults/ca", ca), update("defaults/state-poll", "0"),
+		update("target[name=ca]/address", one.URL), update("target[name=ca]/api-key", one.Key)); err != nil {
+		t.Fatalf("first Set with a CA: %v", err)
+	}
+	waitForRead("ca")
+	if got := inFile(t, places); len(got) != 1 || got[0].Address != one.URL || got[0].APIKey != one.Key {
+		t.Fatal("the first Set did not persist the target and its key")
+	}
+	other := newAuthority(t, "unrelated CA")
+	wrongCA := string(pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: other.cert.Raw}))
+	if err := set(update("defaults/ca", wrongCA)); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("changing the inherited CA with the stored key: %v", err)
+	}
+	if err := set(update("target[name=bad-ca]/address", one.URL), update("target[name=bad-ca]/api-key", one.Key),
+		update("target[name=bad-ca]/ca", wrongCA)); err != nil {
+		t.Fatalf("adding a target with an unrelated CA: %v", err)
+	}
+	testkit.Eventually(t, "the unrelated CA is rejected", func() bool {
+		return strings.Contains(log.String(), "certificate signed by unknown authority")
+	})
+
+	if err := set(update("target[name=pin]/address", one.URL), update("target[name=pin]/api-key", one.Key),
+		update("target[name=pin]/cert-sha256", pin)); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("adding a pin without clearing the inherited CA: %v", err)
+	}
+	if err := set(update("target[name=pin]/address", one.URL), update("target[name=pin]/api-key", one.Key),
+		update("target[name=pin]/ca", ""), update("target[name=pin]/cert-sha256", pin)); err != nil {
+		t.Fatalf("adding a pinned target: %v", err)
+	}
+	waitForRead("pin")
+	pinPath := "target[name=pin]/cert-sha256"
+	wrong := strings.Repeat("0", 64)
+	if err := set(update(pinPath, wrong)); status.Code(err) != codes.InvalidArgument {
+		t.Fatalf("changing the pin with the stored key: %v", err)
+	}
+	if err := set(update(pinPath, wrong), update("target[name=pin]/api-key", one.Key)); err != nil {
+		t.Fatalf("changing the pin with an explicit key: %v", err)
+	}
+	testkit.Eventually(t, "the TLS pin mismatch", func() bool {
+		return strings.Contains(log.String(), "router certificate SHA-256 mismatch")
+	})
 }
 
 // An admin adds, changes and removes routers through the gateway's own
@@ -117,7 +184,7 @@ func TestTargetsChanged(t *testing.T) {
 	one := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"one"}}`)
 	two := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"two"}}`)
 	at, places := listed(t, testDefaults, targettest.Router{Name: "one", URL: one.URL, Key: one.Key})
-	addr := serving(t, one, append([]string{"-insecure"}, at...), &testkit.Buffer{})
+	addr := servingTLS(t, one, at, &testkit.Buffer{})
 	root, ctx := asAdmin(t, addr, tokenAdmin), t.Context()
 	host := func(target string) error {
 		_, err := root.Get(ctx, &gpb.GetRequest{Prefix: &gpb.Path{Target: target}, Path: []*gpb.Path{gnmitest.Path("/vyos/system/host-name")}})
@@ -270,7 +337,7 @@ func TestTargetsDefaults(t *testing.T) {
 	at, places := listed(t, targettest.Shared("guard", "0", "state-poll", "0"),
 		targettest.Router{Name: "one", URL: one.URL, Key: one.Key}, targettest.Router{Name: "two", URL: two.URL, Key: two.Key})
 	var log testkit.Buffer
-	addr := serving(t, one, append([]string{"-insecure"}, at...), &log)
+	addr := servingTLS(t, one, at, &log)
 	root, ctx := asAdmin(t, addr, tokenAdmin), t.Context()
 	host := func(target string) error {
 		_, err := root.Get(ctx, &gpb.GetRequest{Prefix: &gpb.Path{Target: target}, Path: []*gpb.Path{gnmitest.Path("/vyos/system/host-name")}})
@@ -379,7 +446,7 @@ func TestTargetChangedWhileBusy(t *testing.T) {
 		return nil
 	}
 	at, places := listed(t, testDefaults, targettest.Router{Name: "one", URL: one.URL, Key: one.Key})
-	addr := serving(t, one, append([]string{"-insecure"}, at...), &testkit.Buffer{})
+	addr := servingTLS(t, one, at, &testkit.Buffer{})
 	// Before the gateway stops, which waits for the change in progress.
 	var releasing sync.Once
 	free := func() { releasing.Do(func() { close(release) }) }
@@ -440,7 +507,7 @@ func TestTargetChangedWhilePending(t *testing.T) {
 	one := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"one","config-management":{"commit-confirm":{"action":"reload"}}}}`)
 	one.OnConfirm = func() error { return errors.New("the confirm is lost") }
 	at, _ := listed(t, targettest.Shared("guard", "1m", "state-poll", "0"), targettest.Router{Name: "one", URL: one.URL, Key: one.Key})
-	addr := serving(t, one, append([]string{"-insecure"}, at...), &testkit.Buffer{})
+	addr := servingTLS(t, one, at, &testkit.Buffer{})
 	admin, ctx := asAdmin(t, addr, tokenAdmin), t.Context()
 	oper := func(leaf string) string {
 		resp, err := admin.Get(ctx, &gpb.GetRequest{Path: []*gpb.Path{gnmitest.Path("/gateway-oper/target[name=one]/" + leaf)}})

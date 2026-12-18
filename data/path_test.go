@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
-	kit "github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/schema"
+	kit "github.com/uubk/gnxi-kit/v2/tree"
 )
 
 // parsePath reads /a/b[k=v]/c into elems.

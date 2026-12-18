@@ -7,10 +7,9 @@ import (
 	"time"
 
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
 	"github.com/uubk/vyos-gnmi/vyostest"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 func TestGateway(t *testing.T) {
@@ -22,7 +21,7 @@ func TestGateway(t *testing.T) {
 	if host, _, err := net.SplitHostPort(g.Address); err != nil || host != "127.0.0.1" {
 		t.Fatalf("address %q: %v", g.Address, err)
 	}
-	conn, err := grpc.NewClient(g.Address, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := grpc.NewClient(g.Address, grpc.WithTransportCredentials(g.Credentials))
 	if err != nil {
 		t.Fatal(err)
 	}

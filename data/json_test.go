@@ -3,7 +3,7 @@ package data
 import (
 	"testing"
 
-	kit "github.com/uubk/gnxi-kit/tree"
+	kit "github.com/uubk/gnxi-kit/v2/tree"
 )
 
 func TestLookupJSON(t *testing.T) {

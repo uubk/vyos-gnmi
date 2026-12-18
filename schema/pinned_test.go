@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 )
 
 func TestPinned(t *testing.T) {

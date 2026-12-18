@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	data "github.com/uubk/gnxi-kit/tree"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/vyos-gnmi/fleet"
 )
 
@@ -44,47 +44,48 @@ func TestFlags(t *testing.T) {
 		args []string
 		want string // part of the error, "" for success
 	}{
-		{"insecure", append([]string{"-insecure"}, router...), ""},
-		{"no places", []string{"-insecure"}, "no routers"},
-		{"no secrets", []string{"-insecure", "-settings", router[1]}, "no routers"},
-		{"missing targets file", []string{"-insecure", "-settings", t.TempDir(), "-secrets", t.TempDir()}, targetsKey},
-		{"targets file cut short", append([]string{"-insecure"}, places("", one+`]}`, keys)...), "-settings"},
-		{"unknown field", append([]string{"-insecure"}, places("", `{"name":"core-1","address":"https://192.0.2.1","user":"x"}`, keys)...), "user"},
-		{"unknown member of the defaults", append([]string{"-insecure"}, places(`{"user":"x"}`, one, keys)...), "user"},
-		{"a name in the defaults", append([]string{"-insecure"}, places(`{"name":"core-1"}`, one, keys)...), "name"},
-		{"no target yet", append([]string{"-insecure"}, places("", ``, nil)...), ""},
-		{"no name", append([]string{"-insecure"}, places("", `{"address":"https://192.0.2.1"}`, nil)...), "needs its key name"},
-		{"name with a space", append([]string{"-insecure"}, places("", `{"name":"a b","address":"https://192.0.2.1"}`, map[string]string{"a b": "k"})...), "name of target 1"},
-		{"name twice", append([]string{"-insecure"}, places("", one+`,`+one, keys)...), "the entry core-1 twice"},
-		{"address without scheme", append([]string{"-insecure"}, places("", `{"name":"core-1","address":"192.0.2.1"}`, keys)...), "address of core-1"},
-		{"no key", append([]string{"-insecure"}, places("", one, nil)...), "api-key.core-1"},
-		{"empty key", append([]string{"-insecure"}, places("", one, map[string]string{"core-1": ""})...), "is empty"},
-		{"key in the settings", append([]string{"-insecure"}, places("", `{"name":"core-1","address":"https://192.0.2.1","api-key":"`+key+`"}`, keys)...), "states an API key"},
-		{"a key in the defaults of the settings", append([]string{"-insecure"}, places(`{"api-key":"`+key+`"}`, one, keys)...), "defaults has no member api-key"},
-		{"guard with seconds", append([]string{"-insecure"}, places(`{"guard":"90s"}`, one, keys)...), "defaults: guard takes a duration of whole minutes"},
-		{"negative guard", append([]string{"-insecure"}, places(`{"guard":"-1m"}`, one, keys)...), "whole minutes"},
-		{"guard off", append([]string{"-insecure"}, places(`{"guard":"0"}`, one, keys)...), ""},
-		{"reread zero", append([]string{"-insecure"}, places(`{"reread":"0"}`, one, keys)...), "defaults: reread takes a duration above 0"},
-		{"a reread of a target", append([]string{"-insecure"}, places("", `{"name":"core-1","address":"https://192.0.2.1","reread":"0"}`, keys)...), `the target "core-1": reread takes a duration above 0`},
-		{"state poll off", append([]string{"-insecure"}, places(`{"state-poll":"0"}`, one, keys)...), ""},
-		{"state poll of a second", append([]string{"-insecure"}, places(`{"state-poll":"1s"}`, one, keys)...), ""},
-		{"state poll below a second", append([]string{"-insecure"}, places(`{"state-poll":"500ms"}`, one, keys)...), "state-poll takes a duration of at least 1s"},
-		{"negative state poll", append([]string{"-insecure"}, places(`{"state-poll":"-1s"}`, one, keys)...), "state-poll takes a duration of at least 1s"},
-		{"no routing table", append([]string{"-insecure"}, places(`{"state-max-routes":0}`, one, keys)...), ""},
-		{"negative route limit", append([]string{"-insecure"}, places(`{"state-max-routes":-1}`, one, keys)...), "state-max-routes"},
-		{"no BGP table", append([]string{"-insecure"}, places(`{"state-max-bgp-prefixes":0}`, one, keys)...), ""},
-		{"negative BGP prefix limit", append([]string{"-insecure"}, places(`{"state-max-bgp-prefixes":-1}`, one, keys)...), "state-max-bgp-prefixes"},
-		{"save off", append([]string{"-insecure"}, places(`{"save":false}`, one, keys)...), ""},
-		{"allow reboot", append([]string{"-insecure"}, places(`{"allow-reboot":true}`, one, keys)...), ""},
-		{"a save of text", append([]string{"-insecure"}, places(`{"save":"false"}`, one, keys)...), "save takes true or false"},
-		{"argument", append([]string{"-insecure", "extra"}, router...), "extra"},
+		{"targets", router, ""},
+		{"no places", nil, "no routers"},
+		{"no secrets", []string{"-settings", router[1]}, "no routers"},
+		{"missing targets file", []string{"-settings", t.TempDir(), "-secrets", t.TempDir()}, ""},
+		{"targets file cut short", places("", one+`]}`, keys), "-settings"},
+		{"unknown field", places("", `{"name":"core-1","address":"https://192.0.2.1","user":"x"}`, keys), "user"},
+		{"unknown member of the defaults", places(`{"user":"x"}`, one, keys), "user"},
+		{"a name in the defaults", places(`{"name":"core-1"}`, one, keys), "name"},
+		{"no target yet", places("", ``, nil), ""},
+		{"no name", places("", `{"address":"https://192.0.2.1"}`, nil), "needs its key name"},
+		{"name with a space", places("", `{"name":"a b","address":"https://192.0.2.1"}`, map[string]string{"a b": "k"}), "name of target 1"},
+		{"name twice", places("", one+`,`+one, keys), "the entry core-1 twice"},
+		{"address without scheme", places("", `{"name":"core-1","address":"192.0.2.1"}`, keys), "address of core-1"},
+		{"no key", places("", one, nil), "api-key.core-1"},
+		{"empty key", places("", one, map[string]string{"core-1": ""}), "is empty"},
+		{"key in the settings", places("", `{"name":"core-1","address":"https://192.0.2.1","api-key":"`+key+`"}`, keys), "states an API key"},
+		{"a key in the defaults of the settings", places(`{"api-key":"`+key+`"}`, one, keys), "defaults has no member api-key"},
+		{"guard with seconds", places(`{"guard":"90s"}`, one, keys), "defaults: guard takes a duration of whole minutes"},
+		{"negative guard", places(`{"guard":"-1m"}`, one, keys), "whole minutes"},
+		{"guard off", places(`{"guard":"0"}`, one, keys), ""},
+		{"reread zero", places(`{"reread":"0"}`, one, keys), "defaults: reread takes a duration above 0"},
+		{"a reread of a target", places("", `{"name":"core-1","address":"https://192.0.2.1","reread":"0"}`, keys), `the target "core-1": reread takes a duration above 0`},
+		{"state poll off", places(`{"state-poll":"0"}`, one, keys), ""},
+		{"state poll of a second", places(`{"state-poll":"1s"}`, one, keys), ""},
+		{"state poll below a second", places(`{"state-poll":"500ms"}`, one, keys), "state-poll takes a duration of at least 1s"},
+		{"negative state poll", places(`{"state-poll":"-1s"}`, one, keys), "state-poll takes a duration of at least 1s"},
+		{"no routing table", places(`{"state-max-routes":0}`, one, keys), ""},
+		{"negative route limit", places(`{"state-max-routes":-1}`, one, keys), "state-max-routes"},
+		{"no BGP table", places(`{"state-max-bgp-prefixes":0}`, one, keys), ""},
+		{"negative BGP prefix limit", places(`{"state-max-bgp-prefixes":-1}`, one, keys), "state-max-bgp-prefixes"},
+		{"save off", places(`{"save":false}`, one, keys), ""},
+		{"allow reboot", places(`{"allow-reboot":true}`, one, keys), ""},
+		{"a save of text", places(`{"save":"false"}`, one, keys), "save takes true or false"},
+		{"argument", append([]string{"extra"}, router...), "extra"},
 		{"unknown flag", []string{"-nonsense"}, "nonsense"},
-		{"a removed flag", append([]string{"-insecure", "-guard", "0"}, router...), "-guard"},
-		{"gNOI is always served", append([]string{"-insecure", "-gnoi"}, router...), "-gnoi"},
-		{"gNSI is always served", append([]string{"-insecure", "-gnsi"}, router...), "-gnsi"},
+		{"a removed flag", append([]string{"-guard", "0"}, router...), "-guard"},
+		{"gNOI is always served", append([]string{"-gnoi"}, router...), "-gnoi"},
+		{"gNSI is always served", append([]string{"-gnsi"}, router...), "-gnsi"},
 	}
+	tlsDir := t.TempDir()
 	for _, c := range cases {
-		o, err := parseFlags(t.Context(), c.args, &bytes.Buffer{})
+		o, err := parseFlags(t.Context(), append([]string{"-tls", tlsDir}, c.args...), &bytes.Buffer{})
 		switch {
 		case c.want == "" && err != nil:
 			t.Errorf("%s: %v", c.name, err)
@@ -96,7 +97,7 @@ func TestFlags(t *testing.T) {
 		builtin := fleet.Target{Name: "core-1", Address: "https://192.0.2.1", APIKey: key, Save: true, Reread: 5 * time.Minute, Guard: 2,
 			StatePoll: 10 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"}
 		switch c.name {
-		case "insecure":
+		case "targets":
 			want := []fleet.Target{builtin, {Name: "edge_2.x", Address: "http://192.0.2.2", APIKey: "k2", TLSInsecure: true, Save: true,
 				Reread: 5 * time.Minute, Guard: 2, StatePoll: 10 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"}}
 			if !slices.Equal(o.targets.inForce, want) || o.places.Listen != kitaccess.DefaultListen {
@@ -141,7 +142,7 @@ func TestFlagsOfTarget(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	o, err := parseFlags(t.Context(), []string{"-insecure", "-settings", settings, "-secrets", secrets}, &bytes.Buffer{})
+	o, err := parseFlags(t.Context(), []string{"-tls", t.TempDir(), "-settings", settings, "-secrets", secrets}, &bytes.Buffer{})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -3,7 +3,7 @@ package state_test
 import (
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 	"github.com/uubk/vyos-gnmi/internal/schematest"
 	"github.com/uubk/vyos-gnmi/state"
 )

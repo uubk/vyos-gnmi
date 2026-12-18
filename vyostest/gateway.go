@@ -8,16 +8,19 @@ import (
 	"testing"
 
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/vyos-gnmi/internal/gateway"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	"github.com/uubk/vyos-gnmi/schema"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 )
 
 type Gateway struct {
 	Address, Target string
+	Credentials     credentials.TransportCredentials
 	router          *vyosfake.Router
 }
 
@@ -41,7 +44,7 @@ type Counters struct {
 	RXErrors, TXErrors, RXMulticastPackets, TXCollisions uint64 `json:"-"`
 }
 
-// Start serves plaintext gNMI without credentials until the test ends.
+// Start serves gNMI over TLS without client authentication until the test ends.
 func Start(t *testing.T, interfaces ...Interface) *Gateway {
 	t.Helper()
 	r := vyosfake.New(t, schema.Pinned().Pin.Version, `{"system":{"host-name":"r1"}}`)
@@ -51,10 +54,12 @@ func Start(t *testing.T, interfaces ...Interface) *Gateway {
 	settings := targettest.Settings(t, secrets, targettest.Router{
 		Name: g.Target, URL: r.URL, Key: r.Key, Members: targettest.Shared("state-poll", "1s"),
 	})
-	args := []string{"-listen", "127.0.0.1:0", "-insecure", "-settings", settings, "-secrets", secrets}
+	tlsDir, creds := targettest.NewTLS(t)
+	g.Credentials = creds
+	args := []string{"-listen", "127.0.0.1:0", "-tls", tlsDir, "-settings", settings, "-secrets", secrets}
 	server := gnmitest.Run(t, func(ctx context.Context, log io.Writer, ready func(net.Addr)) error {
 		return gateway.Run(ctx, args, log, func(a, _ net.Addr) { ready(a) })
-	}, targettest.Target(g.Target)...)
+	}, append(targettest.Target(g.Target), grpc.WithTransportCredentials(creds))...)
 	testkit.Eventually(t, "interface state", func() bool {
 		_, err := server.Client.Get(t.Context(), &gpb.GetRequest{Path: []*gpb.Path{gnmitest.Path("/interfaces-oper")}})
 		return err == nil

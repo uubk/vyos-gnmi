@@ -21,9 +21,9 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/store"
-	"github.com/uubk/gnxi-kit/testkit"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/store"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	vyos "github.com/uubk/vyos-gnmi/schema"
@@ -183,10 +183,11 @@ func certzGateway(t *testing.T, p pki, dir string, clientCA bool) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	args := []string{"-tls", p.tls, "-secrets", secrets, "-settings", filepath.Join(dir, "settings")}
+	tlsDir := p.tls
 	if clientCA {
-		args = []string{"-tls", p.tlsCA, "-secrets", secrets, "-settings", filepath.Join(dir, "settings"), "-client-cert-role", "read-only"}
+		tlsDir = p.tlsCA
 	}
+	args := []string{"-tls", tlsDir, "-secrets", secrets, "-settings", filepath.Join(dir, "settings"), "-client-cert-role", "read-only"}
 	return serving(t, router, args, &testkit.Buffer{})
 }
 
@@ -336,16 +337,28 @@ func TestCertz(t *testing.T) {
 	if err := upload(t, stream, "cert-1", false, chain(t, third.issue(t, "gateway", true), false)); err != nil {
 		t.Errorf("after the certificate is replaced, upload of the version Certz rotated before: %v", err)
 	}
+}
 
-	// A gateway that authenticates no client certificate takes no trust
-	// bundle.
-	q := newPKI(t)
-	plain := certzGateway(t, q, t.TempDir(), false)
-	stream, err = cpb.NewCertzClient(tlsConn(t, plain, q.ca.pool(), nil, tokenAdmin)).Rotate(t.Context())
+func TestCertzInitialTrust(t *testing.T) {
+	p := newPKI(t)
+	addr := certzGateway(t, p, t.TempDir(), false)
+	roots := p.ca.pool()
+	client := p.other.issue(t, "client", false)
+	if err := tlsCall(t, addr, roots, &client, ""); status.Code(err) != codes.Unauthenticated {
+		t.Fatalf("a client certificate before trust is installed: %v", err)
+	}
+	stream, err := cpb.NewCertzClient(tlsConn(t, addr, roots, nil, tokenAdmin)).Rotate(t.Context())
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := upload(t, stream, "trust-1", false, trust(p.other)); status.Code(err) != codes.FailedPrecondition {
-		t.Errorf("a trust bundle without a ca.crt in -tls: %v", err)
+	if err := upload(t, stream, "trust-1", false, trust(p.other)); err != nil {
+		t.Fatalf("installing the first trust bundle with a token: %v", err)
+	}
+	finalizeCertz(t, stream)
+	if err := tlsCall(t, addr, roots, &client, ""); err != nil {
+		t.Errorf("a client certificate after trust is installed: %v", err)
+	}
+	if err := tlsCall(t, addr, roots, nil, tokenRead); err != nil {
+		t.Errorf("a token after trust is installed: %v", err)
 	}
 }

@@ -15,24 +15,24 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/vyos-gnmi/internal/statetest"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	vyos "github.com/uubk/vyos-gnmi/schema"
 	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/protobuf/proto"
 )
 
 func TestServes(t *testing.T) {
 	router := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"r1","config-management":{"commit-confirm":{"action":"reload"}}}}`)
-	args := withRouter(t, router, targettest.Shared("reread", "50ms"), []string{"-insecure", "-listen", "127.0.0.1:0"})
+	tlsDir, creds := targettest.NewTLS(t)
+	args := withRouter(t, router, targettest.Shared("reread", "50ms"), []string{"-tls", tlsDir, "-listen", "127.0.0.1:0"})
 	ctx := t.Context()
 	g := gnmitest.Run(t, func(ctx context.Context, log io.Writer, ready func(net.Addr)) error {
 		return Run(ctx, args, log, func(a, _ net.Addr) { ready(a) })
-	}, targettest.Target(testTarget)...)
+	}, append(targettest.Target(testTarget), grpc.WithTransportCredentials(creds))...)
 	c := g.Client
 
 	caps, err := c.Capabilities(ctx, &gpb.CapabilityRequest{})
@@ -90,7 +90,7 @@ func TestServes(t *testing.T) {
 	if strings.Contains(log, router.Key) {
 		t.Errorf("the key is in the log:\n%s", log)
 	}
-	if !strings.Contains(log, "serving without TLS") || !strings.Contains(log, "serving gNMI") || !strings.Contains(log, "router="+router.URL) {
+	if !strings.Contains(log, "serving gNMI") || !strings.Contains(log, "router="+router.URL) {
 		t.Errorf("log:\n%s", log)
 	}
 }
@@ -145,13 +145,14 @@ type gateway struct {
 // for it in the defaults, and waits until it serves the configuration.
 func startGateway(t *testing.T, router *vyosfake.Router, shared ...any) *gateway {
 	t.Helper()
-	args := withRouter(t, router, targettest.Shared(append([]any{"state-poll", "1s"}, shared...)...), []string{"-insecure", "-listen", "127.0.0.1:0"})
+	tlsDir, creds := targettest.NewTLS(t)
+	args := withRouter(t, router, targettest.Shared(append([]any{"state-poll", "1s"}, shared...)...), []string{"-tls", tlsDir, "-listen", "127.0.0.1:0"})
 	r := gnmitest.Run(t, func(ctx context.Context, log io.Writer, ready func(net.Addr)) error {
 		return Run(ctx, args, log, func(a, _ net.Addr) { ready(a) })
-	}, targettest.Target(testTarget)...)
+	}, append(targettest.Target(testTarget), grpc.WithTransportCredentials(creds))...)
 	// The connection of Client names the router in every call; one without
 	// it reaches the gateway's own model.
-	conn, err := grpc.NewClient(r.Conn.Target(), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := grpc.NewClient(r.Conn.Target(), grpc.WithTransportCredentials(creds))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -446,11 +447,10 @@ func TestRouterCleartextWarned(t *testing.T) {
 		secrets := t.TempDir()
 		settings := t.TempDir()
 		targettest.WriteSettings(t, settings, secrets, targettest.Shared("state-poll", "0"), targettest.Router{Name: testTarget, URL: scheme + "://" + vyosfake.RefusingAddr(t), Key: "k"})
-		g := gnmitest.Run(t, func(ctx context.Context, log io.Writer, ready func(net.Addr)) error {
-			return Run(ctx, []string{"-insecure", "-listen", "127.0.0.1:0", "-settings", settings, "-secrets", secrets}, log, func(a, _ net.Addr) { ready(a) })
-		})
-		if warned := strings.Contains(g.Log.String(), warning); warned != (scheme == "http") {
-			t.Errorf("%s: warned %t:\n%s", scheme, warned, g.Log.String())
+		var log testkit.Buffer
+		serve(t, []string{"-tls", t.TempDir(), "-settings", settings, "-secrets", secrets}, &log)
+		if warned := strings.Contains(log.String(), warning); warned != (scheme == "http") {
+			t.Errorf("%s: warned %t:\n%s", scheme, warned, log.String())
 		}
 	}
 }
@@ -463,11 +463,12 @@ func TestOwnKeyRotated(t *testing.T) {
 	router.SetConfig(`{"system":{"host-name":"r","config-management":{"commit-confirm":{"action":"reload"}}},` +
 		`"service":{"https":{"api":{"keys":{"id":{"gnmi":{"key":"` + router.Key + `"}}}}}}}`)
 	secrets := t.TempDir()
-	args := withRouter(t, router, targettest.Shared("state-poll", "0"), []string{"-insecure", "-listen", "127.0.0.1:0", "-secrets", secrets})
+	tlsDir, creds := targettest.NewTLS(t)
+	args := withRouter(t, router, targettest.Shared("state-poll", "0"), []string{"-tls", tlsDir, "-listen", "127.0.0.1:0", "-secrets", secrets})
 	r := gnmitest.Run(t, func(ctx context.Context, log io.Writer, ready func(net.Addr)) error {
 		return Run(ctx, args, log, func(a, _ net.Addr) { ready(a) })
-	}, targettest.Target(testTarget)...)
-	conn, err := grpc.NewClient(r.Conn.Target(), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	}, append(targettest.Target(testTarget), grpc.WithTransportCredentials(creds))...)
+	conn, err := grpc.NewClient(r.Conn.Target(), grpc.WithTransportCredentials(creds))
 	if err != nil {
 		t.Fatal(err)
 	}

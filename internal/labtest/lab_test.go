@@ -16,8 +16,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	native "github.com/uubk/vyos-gnmi/data"
 	"github.com/uubk/vyos-gnmi/internal/gateway"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
@@ -82,10 +82,11 @@ func serve(t *testing.T, routers []targettest.Router, more []string, opts ...grp
 // more, and connects to it with opts.
 func runGateway(t *testing.T, settings, secrets string, more []string, opts ...grpc.DialOption) *gnmitest.Running {
 	t.Helper()
+	tlsDir, creds := targettest.NewTLS(t)
 	return gnmitest.Run(t, func(ctx context.Context, log io.Writer, ready func(net.Addr)) error {
-		args := []string{"-insecure", "-listen", "127.0.0.1:0", "-settings", settings, "-secrets", secrets}
+		args := []string{"-tls", tlsDir, "-listen", "127.0.0.1:0", "-settings", settings, "-secrets", secrets}
 		return gateway.Run(ctx, append(args, more...), log, func(a, _ net.Addr) { ready(a) })
-	}, opts...)
+	}, append(opts, grpc.WithTransportCredentials(creds))...)
 }
 
 func (l *lab) get(t *testing.T, path string) (string, error) {

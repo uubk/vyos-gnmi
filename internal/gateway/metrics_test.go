@@ -11,11 +11,9 @@ import (
 	"time"
 
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	native "github.com/uubk/vyos-gnmi/data"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
@@ -49,8 +47,9 @@ func TestMetrics(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	served := make(chan [2]net.Addr, 1)
 	done := make(chan error, 1)
+	tlsDir := t.TempDir()
 	go func() {
-		done <- Run(ctx, []string{"-insecure", "-listen", "127.0.0.1:0", "-metrics-listen", "127.0.0.1:0", "-settings", settings, "-secrets", secrets},
+		done <- Run(ctx, []string{"-tls", tlsDir, "-listen", "127.0.0.1:0", "-metrics-listen", "127.0.0.1:0", "-settings", settings, "-secrets", secrets},
 			io.Discard, func(gNMI, metrics net.Addr) { served <- [2]net.Addr{gNMI, metrics} })
 	}()
 	t.Cleanup(func() {
@@ -92,12 +91,8 @@ func TestMetrics(t *testing.T) {
 		}
 	}
 
-	opts := append(targettest.Target("up"), grpc.WithTransportCredentials(insecure.NewCredentials()))
-	conn, err := grpc.NewClient(gNMI.String(), opts...)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
+	g := tlsGateway{addr: gNMI.String(), creds: targettest.TLSCredentials(t, tlsDir)}
+	conn := g.dial(t, targettest.Target("up")...)
 	c, ctx := gpb.NewGNMIClient(conn), t.Context()
 	// Capabilities reaches no router.
 	if _, err := c.Capabilities(ctx, &gpb.CapabilityRequest{}); err != nil {

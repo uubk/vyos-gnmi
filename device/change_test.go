@@ -12,8 +12,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/gnxi-kit/testkit"
-	data "github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/testkit"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 	native "github.com/uubk/vyos-gnmi/data"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	vyos "github.com/uubk/vyos-gnmi/schema"

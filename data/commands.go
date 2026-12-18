@@ -4,8 +4,8 @@ package data
 import (
 	"slices"
 
-	"github.com/uubk/gnxi-kit/schema"
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/schema"
+	"github.com/uubk/gnxi-kit/v2/tree"
 )
 
 // Command is one command for the router.

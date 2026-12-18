@@ -2,7 +2,7 @@
 // the check of the committed YANG modules.
 package schematest
 
-import "github.com/uubk/gnxi-kit/schema"
+import "github.com/uubk/gnxi-kit/v2/schema"
 
 // State returns a new module of read-only data, vyos-test-oper.
 func State() *schema.Schema {

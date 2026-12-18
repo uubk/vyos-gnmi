@@ -13,8 +13,16 @@ module vyos-gnmi-gateway {
       description "The members of every target that states none of its own";
       presence "Configured.";
       leaf tls-insecure {
-        description "Whether the router's certificate goes unchecked; false unless stated";
+        description "Whether the router's certificate goes unchecked; false unless stated; cannot be true with a CA or pin";
         type boolean;
+      }
+      leaf ca {
+        description "PEM certificates to trust instead of the host's CAs for HTTPS; the hostname is still checked; empty clears an inherited CA";
+        type string;
+      }
+      leaf cert-sha256 {
+        description "Hex SHA-256 of the exact DER leaf certificate for HTTPS, instead of CA and hostname checks; empty clears an inherited pin";
+        type string;
       }
       leaf reread {
         description "How often to read the configuration of the router again, a duration; 5m unless stated";
@@ -64,8 +72,16 @@ module vyos-gnmi-gateway {
         type string;
       }
       leaf tls-insecure {
-        description "Whether the router's certificate goes unchecked; false unless stated";
+        description "Whether the router's certificate goes unchecked; false unless stated; cannot be true with a CA or pin";
         type boolean;
+      }
+      leaf ca {
+        description "PEM certificates to trust instead of the host's CAs for HTTPS; the hostname is still checked; empty clears an inherited CA";
+        type string;
+      }
+      leaf cert-sha256 {
+        description "Hex SHA-256 of the exact DER leaf certificate for HTTPS, instead of CA and hostname checks; empty clears an inherited pin";
+        type string;
       }
       leaf reread {
         description "How often to read the configuration of the router again, a duration; 5m unless stated";

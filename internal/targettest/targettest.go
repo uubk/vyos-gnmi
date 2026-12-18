@@ -4,15 +4,20 @@ package targettest
 
 import (
 	"context"
+	"crypto/x509"
 	"encoding/json"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"testing"
 
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/auth"
+	"github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/auth"
+	"github.com/uubk/gnxi-kit/v2/store"
 	"github.com/uubk/vyos-gnmi/fleet"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/protobuf/proto"
 )
@@ -92,6 +97,34 @@ func write(t testing.TB, path, text string) {
 	if err := os.WriteFile(path, []byte(text), 0o600); err != nil {
 		t.Fatal(err)
 	}
+}
+
+// NewTLS creates a loopback test identity and the credentials that trust it.
+func NewTLS(t testing.TB) (string, credentials.TransportCredentials) {
+	t.Helper()
+	dir := t.TempDir()
+	loc, err := store.OpenTLS(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := access.LoadTLS(t.Context(), loc, access.TLSOptions{Log: slog.New(slog.DiscardHandler)}); err != nil {
+		t.Fatal(err)
+	}
+	return dir, TLSCredentials(t, dir)
+}
+
+// TLSCredentials trusts the self-signed server certificate in dir.
+func TLSCredentials(t testing.TB, dir string) credentials.TransportCredentials {
+	t.Helper()
+	pem, err := store.Dir(dir).Load(t.Context(), store.TLSCertKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots := x509.NewCertPool()
+	if !roots.AppendCertsFromPEM(pem) {
+		t.Fatal("no certificate in the gateway's TLS certificate file")
+	}
+	return credentials.NewClientTLSFromCert(roots, "")
 }
 
 // Target makes every call of a connection name the target: in the prefix

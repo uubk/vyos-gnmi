@@ -3,7 +3,9 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"slices"
 	"time"
@@ -11,9 +13,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/store"
-	data "github.com/uubk/gnxi-kit/tree"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/store"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/vyos-gnmi/fleet"
 )
 
@@ -39,6 +41,9 @@ type targetSet struct {
 func readTargets(ctx context.Context, at kitaccess.Places) (targetSet, error) {
 	var t targetSet
 	raw, err := at.Settings.Load(ctx, targetsKey)
+	if errors.Is(err, fs.ErrNotExist) {
+		return t, nil
+	}
 	if err != nil {
 		return t, fmt.Errorf("-%s: %w", kitaccess.FlagSettings, err)
 	}

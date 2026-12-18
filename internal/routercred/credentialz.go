@@ -21,8 +21,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/gnxi-kit/store"
-	data "github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/store"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 )
 
 // Routers returns the router a call is for, held for the call. An error

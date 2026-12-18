@@ -5,16 +5,20 @@
 package fleet
 
 import (
+	"crypto/sha256"
+	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/url"
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
-	"github.com/uubk/gnxi-kit/schema"
-	data "github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/schema"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 )
 
 const (
@@ -70,7 +74,9 @@ func unless(d time.Duration) string {
 // one of them from the defaults where it states none of its own.
 func shared() []*schema.Node {
 	return []*schema.Node{
-		leaf("tls-insecure", schema.Boolean, "Whether the router's certificate goes unchecked; false unless stated"),
+		leaf("tls-insecure", schema.Boolean, "Whether the router's certificate goes unchecked; false unless stated; cannot be true with a CA or pin"),
+		leaf("ca", schema.String, "PEM certificates to trust instead of the host's CAs for HTTPS; the hostname is still checked; empty clears an inherited CA"),
+		leaf("cert-sha256", schema.String, "Hex SHA-256 of the exact DER leaf certificate for HTTPS, instead of CA and hostname checks; empty clears an inherited pin"),
 		leaf("reread", schema.String, "How often to read the configuration of the router again, a duration; "+unless(defaultReread)),
 		leaf("save", schema.Boolean, "Save the configuration on the router after a change that holds; true unless stated"),
 		leaf("guard", schema.String, "Commit-confirm window, a duration of whole minutes: the router reverts a change by itself unless the gateway can still read it afterwards; 0 turns this off; "+unless(defaultGuard)),
@@ -102,6 +108,8 @@ func list(children ...*schema.Node) *schema.Node {
 // itself: nil for a member not stated. An API key is a target's alone.
 type Members struct {
 	TLSInsecure         *bool   `json:"tls-insecure,omitempty"`
+	CA                  *string `json:"ca,omitempty"`
+	CertSHA256          *string `json:"cert-sha256,omitempty"`
 	Reread              *string `json:"reread,omitempty"`
 	Save                *bool   `json:"save,omitempty"`
 	Guard               *string `json:"guard,omitempty"`
@@ -140,6 +148,10 @@ type Target struct {
 	APIKey  string
 	// TLSInsecure leaves the router's certificate unchecked.
 	TLSInsecure bool
+	// CA is the PEM trust bundle, empty to use the host's CAs unless pinned.
+	CA string
+	// CertSHA256 is the lowercase hex pin of the exact leaf certificate.
+	CertSHA256 string
 	// Reread is how often the router is read again.
 	Reread time.Duration
 	// Save saves the configuration after a change that holds.
@@ -176,6 +188,8 @@ func (m Members) over(def *Members) Members {
 	}
 	return Members{
 		TLSInsecure:         or(m.TLSInsecure, def.TLSInsecure),
+		CA:                  or(m.CA, def.CA),
+		CertSHA256:          or(m.CertSHA256, def.CertSHA256),
 		Reread:              or(m.Reread, def.Reread),
 		Save:                or(m.Save, def.Save),
 		Guard:               or(m.Guard, def.Guard),
@@ -217,6 +231,24 @@ func (m Members) check(t *Target) error {
 	if m.TLSInsecure != nil {
 		t.TLSInsecure = *m.TLSInsecure
 	}
+	if m.CA != nil {
+		t.CA = *m.CA
+		if t.CA != "" && !x509.NewCertPool().AppendCertsFromPEM([]byte(t.CA)) {
+			return fmt.Errorf("ca takes PEM containing at least one certificate")
+		}
+	}
+	if m.CertSHA256 != nil {
+		t.CertSHA256 = strings.ToLower(*m.CertSHA256)
+		if t.CertSHA256 != "" {
+			pin, err := hex.DecodeString(t.CertSHA256)
+			if err != nil || len(pin) != sha256.Size {
+				return fmt.Errorf("cert-sha256 takes the hex SHA-256 of the DER leaf certificate")
+			}
+		}
+	}
+	if t.CA != "" && t.CertSHA256 != "" || t.TLSInsecure && (t.CA != "" || t.CertSHA256 != "") {
+		return fmt.Errorf("ca, cert-sha256 and tls-insecure: true are mutually exclusive")
+	}
 	if m.StateMaxRoutes != nil {
 		t.StateMaxRoutes = int(*m.StateMaxRoutes)
 	}
@@ -241,74 +273,55 @@ func builtin() Target {
 	}
 }
 
-// checkMembers refuses the members that do not fit, as the defaults state
-// them and as each target states its own.
-func (doc Doc) checkMembers() error {
-	if doc.Defaults != nil {
-		if err := doc.Defaults.check(&Target{}); err != nil {
-			return fmt.Errorf("%s: %w", defaultsName, err)
-		}
-	}
-	for _, e := range doc.Targets {
-		if err := e.Members.check(&Target{}); err != nil {
-			return fmt.Errorf("the target %q: %w", e.Name, err)
-		}
-	}
-	return nil
-}
-
 // name is the form of a target's name.
 var name = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 
-// check refuses targets whose names or addresses do not fit. Its errors hold
-// no address.
-func check(targets []Target) error {
+func (doc Doc) routers() ([]Target, error) {
+	if doc.Defaults != nil {
+		if err := doc.Defaults.check(&Target{}); err != nil {
+			return nil, fmt.Errorf("%s: %w", defaultsName, err)
+		}
+	}
+	out := make([]Target, 0, len(doc.Targets))
 	seen := map[string]bool{}
-	for i, t := range targets {
+	for i, e := range doc.Targets {
+		t := builtin()
+		t.Name, t.Address = e.Name, e.Address
+		if err := e.Members.over(doc.Defaults).check(&t); err != nil {
+			return nil, fmt.Errorf("the target %q: %w", e.Name, err)
+		}
 		u, err := url.Parse(t.Address)
 		switch {
 		case !name.MatchString(t.Name):
-			return fmt.Errorf("the name of target %d is not letters, digits, '.', '_' and '-'", i+1)
+			return nil, fmt.Errorf("the name of target %d is not letters, digits, '.', '_' and '-'", i+1)
 		case seen[t.Name]:
-			return fmt.Errorf("the target %s is named twice", t.Name)
+			return nil, fmt.Errorf("the target %s is named twice", t.Name)
 		case err != nil || u.Host == "" || u.Scheme != "https" && u.Scheme != "http":
-			return fmt.Errorf("the address of %s is not the URL of the router's HTTP API, like https://192.0.2.1", t.Name)
+			return nil, fmt.Errorf("the address of %s is not the URL of the router's HTTP API, like https://192.0.2.1", t.Name)
 		case u.User != nil:
-			return fmt.Errorf("the address of %s holds a user or password, which the settings would show: the API key authenticates", t.Name)
+			return nil, fmt.Errorf("the address of %s holds a user or password, which the settings would show: the API key authenticates", t.Name)
+		case u.Scheme == "http" && (t.CA != "" || t.CertSHA256 != ""):
+			return nil, fmt.Errorf("the CA or certificate pin of %s requires HTTPS", t.Name)
 		}
 		seen[t.Name] = true
+		out = append(out, t)
 	}
-	return nil
+	return out, nil
 }
 
-// Check refuses a doc whose members do not fit, as the defaults state them or
-// a target its own, or whose targets have names or addresses that do not
-// fit. It reads no API key.
+// Check validates the defaults and targets without reading any API keys.
 func (doc Doc) Check() error {
-	if err := doc.checkMembers(); err != nil {
-		return err
-	}
-	targets := make([]Target, len(doc.Targets))
-	for i, e := range doc.Targets {
-		targets[i] = Target{Name: e.Name, Address: e.Address}
-	}
-	return check(targets)
+	_, err := doc.routers()
+	return err
 }
 
 // Routers are the targets of the doc: each with the members in force, which
 // are its own, else those of the defaults, else the built-in ones, and its
 // API key from keys.
 func (doc Doc) Routers(k Keys) ([]Target, error) {
-	if err := doc.Check(); err != nil {
+	out, err := doc.routers()
+	if err != nil {
 		return nil, err
-	}
-	out := make([]Target, len(doc.Targets))
-	for i, e := range doc.Targets {
-		t := builtin()
-		t.Name, t.Address = e.Name, e.Address
-		// Cannot fail: Check took the members as stated.
-		_ = e.Members.over(doc.Defaults).check(&t)
-		out[i] = t
 	}
 	for i := range out {
 		if out[i].APIKey = k[out[i].Name]; out[i].APIKey == "" {
@@ -389,6 +402,21 @@ func (doc Doc) Redacted() Doc {
 	return doc.withKeys(func(string) *string { return &text })
 }
 
+func value[T any](p *T) T {
+	if p != nil {
+		return *p
+	}
+	var zero T
+	return zero
+}
+
+// checksNoLess conservatively treats a different trust anchor as a different
+// identity, even if both modes verify a certificate.
+func (m Members) checksNoLess(old Members) bool {
+	return value(old.TLSInsecure) || !value(m.TLSInsecure) &&
+		value(m.CA) == value(old.CA) && strings.EqualFold(value(m.CertSHA256), value(old.CertSHA256))
+}
+
 // Merge returns the doc and the keys a Set leaves, whose tree of Config
 // states wanted. An API key that reads as Redacted is the one the secrets
 // hold for the target of that name, as long as the router is reached at
@@ -400,12 +428,6 @@ func Merge(was Doc, had Keys, wanted Doc) (Doc, Keys, error) {
 	before := map[string]*Entry{}
 	for i := range was.Targets {
 		before[was.Targets[i].Name] = &was.Targets[i]
-	}
-	// unchecked tells whether an entry leaves its router's certificate
-	// unchecked with the members of its doc.
-	unchecked := func(doc Doc, e *Entry) bool {
-		p := e.Members.over(doc.Defaults).TLSInsecure
-		return p != nil && *p
 	}
 	for i := range wanted.Targets {
 		e := &wanted.Targets[i]
@@ -421,7 +443,7 @@ func Merge(was Doc, had Keys, wanted Doc) (Doc, Keys, error) {
 		if !own || had[e.Name] == "" {
 			continue
 		}
-		if e.Address != o.Address || unchecked(wanted, e) && !unchecked(was, o) {
+		if e.Address != o.Address || !e.Members.over(wanted.Defaults).checksNoLess(o.Members.over(was.Defaults)) {
 			return Doc{}, k, fmt.Errorf("the api-key of %s is kept only for the router at the same address, with its certificate checked no less: state the key", e.Name)
 		}
 		k[e.Name] = had[e.Name]

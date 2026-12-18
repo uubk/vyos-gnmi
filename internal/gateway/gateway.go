@@ -25,12 +25,12 @@ import (
 
 	ospb "github.com/openconfig/gnoi/os"
 	spb "github.com/openconfig/gnoi/system"
-	"github.com/uubk/gnxi-kit/auth"
-	"github.com/uubk/gnxi-kit/gnmi"
-	"github.com/uubk/gnxi-kit/gnoi"
-	"github.com/uubk/gnxi-kit/gnsi"
-	"github.com/uubk/gnxi-kit/metrics"
-	data "github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/auth"
+	"github.com/uubk/gnxi-kit/v2/gnmi"
+	"github.com/uubk/gnxi-kit/v2/gnoi"
+	"github.com/uubk/gnxi-kit/v2/gnsi"
+	"github.com/uubk/gnxi-kit/v2/metrics"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/vyos-gnmi/device"
 	"github.com/uubk/vyos-gnmi/internal/routercred"
 	vyos "github.com/uubk/vyos-gnmi/schema"
@@ -70,7 +70,6 @@ func Run(ctx context.Context, args []string, stderr io.Writer, ready func(gNMI, 
 	if err != nil {
 		return err
 	}
-	serverTLS := loaded.TLS.Config
 	var routers *routerSet
 	var acc access
 	var account func(context.Context, auth.Call)
@@ -88,10 +87,7 @@ func Run(ctx context.Context, args []string, stderr io.Writer, ready func(gNMI, 
 	if err != nil {
 		return err
 	}
-	opts := gnsi.Options{Settings: o.at.Settings, Secrets: o.at.Secrets, Log: log, Credentialz: creds}
-	if !o.places.Insecure {
-		opts.TLS = &loaded.TLS
-	}
+	opts := gnsi.Options{Settings: o.at.Settings, Secrets: o.at.Secrets, Log: log, Credentialz: creds, TLS: &loaded.TLS}
 	security, err := gnsi.New(ctx, opts)
 	if err != nil {
 		return err
@@ -103,10 +99,7 @@ func Run(ctx context.Context, args []string, stderr io.Writer, ready func(gNMI, 
 		}
 		security.Account(ctx, c)
 	}
-	if serverTLS != nil {
-		serverTLS = security.ServerTLS()
-	}
-	acc = newAccess(o, loaded, log, serverTLS, account)
+	acc = newAccess(o, loaded, log, security.ServerTLS(), account)
 	security.Bind(acc.gate)
 	s := vyos.Pinned()
 	routers, err = newRouterSet(o, s, log)
