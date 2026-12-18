@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/uubk/vyos-gnmi/compare/v2.0.0...v2.0.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* use the /v2 module path ([7fc2eba](https://github.com/uubk/vyos-gnmi/commit/7fc2eba1fd25d4c90cd959fe60e58a98e2692935))
+* use the /v2 module path ([02d30d9](https://github.com/uubk/vyos-gnmi/commit/02d30d9021045fa060ea42ab8c17e7397772d5ce))
+
 ## [2.0.0](https://github.com/uubk/vyos-gnmi/compare/v1.1.0...v2.0.0) (2026-12-18)
 
 
