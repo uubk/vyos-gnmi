@@ -31,9 +31,9 @@ import (
 	"github.com/uubk/gnxi-kit/v2/gnsi"
 	"github.com/uubk/gnxi-kit/v2/metrics"
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/device"
-	"github.com/uubk/vyos-gnmi/internal/routercred"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	"github.com/uubk/vyos-gnmi/v2/device"
+	"github.com/uubk/vyos-gnmi/v2/internal/routercred"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 const (

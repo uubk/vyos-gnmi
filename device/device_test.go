@@ -13,10 +13,10 @@ import (
 
 	"github.com/uubk/gnxi-kit/v2/testkit"
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/device"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	vyos "github.com/uubk/vyos-gnmi/schema"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/device"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 const (

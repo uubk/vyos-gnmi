@@ -20,8 +20,8 @@ import (
 	"google.golang.org/grpc/status"
 
 	"github.com/uubk/gnxi-kit/v2/gnmitest"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 // sshKeyBlob is the base64 of a public key of SSH whose type is typ.

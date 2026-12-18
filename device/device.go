@@ -13,9 +13,9 @@ import (
 	"time"
 
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	native "github.com/uubk/vyos-gnmi/data"
-	vyos "github.com/uubk/vyos-gnmi/schema"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	native "github.com/uubk/vyos-gnmi/v2/data"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 const (

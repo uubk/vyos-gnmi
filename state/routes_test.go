@@ -10,7 +10,7 @@ import (
 	"testing"
 
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/internal/statetest"
+	"github.com/uubk/vyos-gnmi/v2/internal/statetest"
 )
 
 const (

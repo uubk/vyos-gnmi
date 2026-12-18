@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/uubk/gnxi-kit/v2/schema"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 const (

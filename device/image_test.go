@@ -10,7 +10,7 @@ import (
 
 	"google.golang.org/grpc/codes"
 
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
 )
 
 const (

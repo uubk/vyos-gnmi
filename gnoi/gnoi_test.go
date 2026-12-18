@@ -18,8 +18,8 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/vyos-gnmi/gnoi"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/gnoi"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 // router records what it is asked and answers with err; it has scheduled

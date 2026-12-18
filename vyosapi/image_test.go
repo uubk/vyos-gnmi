@@ -7,7 +7,7 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 func TestImages(t *testing.T) {

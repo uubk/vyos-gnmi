@@ -6,8 +6,8 @@ import (
 	"testing"
 
 	"github.com/uubk/gnxi-kit/v2/schema"
-	"github.com/uubk/vyos-gnmi/internal/schematest"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	"github.com/uubk/vyos-gnmi/v2/internal/schematest"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 func sample() *vyos.Config {

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uubk/vyos-gnmi/internal/statetest"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/internal/statetest"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 const (

@@ -1,4 +1,4 @@
-module github.com/uubk/vyos-gnmi
+module github.com/uubk/vyos-gnmi/v2
 
 go 1.27.4
 

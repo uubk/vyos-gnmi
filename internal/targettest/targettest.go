@@ -15,7 +15,7 @@ import (
 	"github.com/uubk/gnxi-kit/v2/access"
 	"github.com/uubk/gnxi-kit/v2/auth"
 	"github.com/uubk/gnxi-kit/v2/store"
-	"github.com/uubk/vyos-gnmi/fleet"
+	"github.com/uubk/vyos-gnmi/v2/fleet"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/metadata"

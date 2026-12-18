@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"github.com/uubk/gnxi-kit/v2/schema"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 func TestLoad(t *testing.T) {

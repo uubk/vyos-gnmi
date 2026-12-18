@@ -16,7 +16,7 @@ import (
 	kitaccess "github.com/uubk/gnxi-kit/v2/access"
 	"github.com/uubk/gnxi-kit/v2/store"
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	"github.com/uubk/vyos-gnmi/fleet"
+	"github.com/uubk/vyos-gnmi/v2/fleet"
 )
 
 // targetsFormat describes the targets file for the help of its flag.

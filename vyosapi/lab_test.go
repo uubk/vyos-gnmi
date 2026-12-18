@@ -10,10 +10,10 @@ import (
 	"time"
 
 	data "github.com/uubk/gnxi-kit/v2/tree"
-	native "github.com/uubk/vyos-gnmi/data"
-	"github.com/uubk/vyos-gnmi/internal/labtest"
-	vyos "github.com/uubk/vyos-gnmi/schema"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	native "github.com/uubk/vyos-gnmi/v2/data"
+	"github.com/uubk/vyos-gnmi/v2/internal/labtest"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 // labClient talks to the lab router, with its key unless key is given.

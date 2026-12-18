@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 // The leases as the router's op-mode command prints them, read when its

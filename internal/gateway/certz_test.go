@@ -24,9 +24,9 @@ import (
 	kitaccess "github.com/uubk/gnxi-kit/v2/access"
 	"github.com/uubk/gnxi-kit/v2/store"
 	"github.com/uubk/gnxi-kit/v2/testkit"
-	"github.com/uubk/vyos-gnmi/internal/targettest"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	"github.com/uubk/vyos-gnmi/v2/internal/targettest"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 // tlsCall makes a Capabilities to addr over TLS that trusts roots, with the

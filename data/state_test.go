@@ -7,7 +7,7 @@ import (
 
 	kit "github.com/uubk/gnxi-kit/v2/tree"
 
-	"github.com/uubk/vyos-gnmi/internal/schematest"
+	"github.com/uubk/vyos-gnmi/v2/internal/schematest"
 )
 
 var stateRoot = schematest.State().Root

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/uubk/vyos-gnmi/internal/gateway"
+	"github.com/uubk/vyos-gnmi/v2/internal/gateway"
 )
 
 func main() {

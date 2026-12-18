@@ -20,9 +20,9 @@ import (
 	"testing"
 	"time"
 
-	native "github.com/uubk/vyos-gnmi/data"
-	"github.com/uubk/vyos-gnmi/internal/vyosfake"
-	"github.com/uubk/vyos-gnmi/vyosapi"
+	native "github.com/uubk/vyos-gnmi/v2/data"
+	"github.com/uubk/vyos-gnmi/v2/internal/vyosfake"
+	"github.com/uubk/vyos-gnmi/v2/vyosapi"
 )
 
 const version = "2026.11.26-0016-rolling"

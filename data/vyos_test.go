@@ -8,7 +8,7 @@ import (
 
 	kit "github.com/uubk/gnxi-kit/v2/tree"
 
-	vyos "github.com/uubk/vyos-gnmi/schema"
+	vyos "github.com/uubk/vyos-gnmi/v2/schema"
 )
 
 var pinned = vyos.Pinned().Root
