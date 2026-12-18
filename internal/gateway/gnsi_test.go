@@ -10,7 +10,6 @@ import (
 	acpb "github.com/openconfig/gnsi/acctz"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -24,25 +23,20 @@ import (
 
 // connect is a connection to addr whose calls carry token and name the
 // test's target.
-func connect(t *testing.T, addr, token string) *grpc.ClientConn {
+func connect(t *testing.T, addr tlsGateway, token string) *grpc.ClientConn {
 	t.Helper()
-	conn, err := grpc.NewClient(addr, append(targettest.Target(testTarget), grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithPerRPCCredentials(bearerToken(token)))...)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
-	return conn
+	return addr.dial(t, append(targettest.Target(testTarget), grpc.WithPerRPCCredentials(bearerToken(token)))...)
 }
 
 // gnsiGateway serves gNSI, keeping what it is given in dir, with the
 // credentials of credentialsFile and tokenAdmin as root.
-func gnsiGateway(t *testing.T, dir string, args ...string) string {
+func gnsiGateway(t *testing.T, dir string, args ...string) tlsGateway {
 	t.Helper()
 	return gnsiServing(t, vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"r1"}}`), dir, args...)
 }
 
 // gnsiServing is gnsiGateway for router.
-func gnsiServing(t *testing.T, router *vyosfake.Router, dir string, args ...string) string {
+func gnsiServing(t *testing.T, router *vyosfake.Router, dir string, args ...string) tlsGateway {
 	t.Helper()
 	// The secrets stay with the settings, so a gateway started again on dir
 	// finds the API key of its router.
@@ -52,7 +46,7 @@ func gnsiServing(t *testing.T, router *vyosfake.Router, dir string, args ...stri
 			t.Fatal(err)
 		}
 	}
-	return serving(t, router, append([]string{"-insecure", "-secrets", creds, "-settings", dir}, args...), &testkit.Buffer{})
+	return servingTLS(t, router, append([]string{"-secrets", creds, "-settings", dir}, args...), &testkit.Buffer{})
 }
 
 // Acctz records the calls let in and refused, with their callers, and a
@@ -138,11 +132,7 @@ func TestAcctz(t *testing.T) {
 func TestAcctzGatewaySet(t *testing.T) {
 	router := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"r1"}}`)
 	addr := gnsiServing(t, router, t.TempDir())
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithPerRPCCredentials(bearerToken(tokenAdmin)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
+	conn := addr.dial(t, grpc.WithPerRPCCredentials(bearerToken(tokenAdmin)))
 	from := &acpb.RecordRequest{Timestamp: timestamppb.Now()}
 	key := router.Key
 	set := func(target, path, json string) {

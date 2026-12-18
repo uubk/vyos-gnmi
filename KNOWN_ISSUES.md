@@ -29,8 +29,9 @@ on 2026.11.26-0016-rolling.
   `-save`, `-tls-cert`, `-tls-key`, `-client-ca`, `-auth-file`, `-gnsi-dir`,
   `-gnoi` and `-gnsi` are removed. gNMI, gNOI and gNSI are always served;
   target settings are in `gateway.json` and access is configured by the kit
-  flags. With no `gateway.json` the gateway starts without routers; the
-  first Set on `""` writes the file.
+  flags. The gRPC listener always uses TLS; `-tls` is required and an empty
+  location generates a self-signed server certificate. With no `gateway.json`
+  the gateway starts without routers; the first Set on `""` writes the file.
 - A Set on the target `""` adds, changes or removes routers and
   rewrites `gateway.json`, the JSON of `vyos-gnmi-gateway` without the
   API keys, indented in the model's order: the file's own layout is lost,

@@ -22,7 +22,7 @@ const tokenAdmin = "tok-admin-3e9a51c7"
 
 // setPackage installs the image at path over a connection to addr that
 // carries token.
-func setPackage(t *testing.T, addr, token, path string) error {
+func setPackage(t *testing.T, addr tlsGateway, token, path string) error {
 	t.Helper()
 	stream, err := spb.NewSystemClient(connect(t, addr, token)).SetPackage(t.Context())
 	if err != nil {
@@ -47,8 +47,8 @@ func TestGNOI(t *testing.T) {
 	router := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"r1"}}`)
 	router.SetImageURL("https://example.org/next.iso", next)
 	var log testkit.Buffer
-	auth := []string{"-insecure", "-secrets", credentialsFile(t, "token root admin "+tokenAdmin)}
-	addr := serving(t, router, auth, &log)
+	auth := []string{"-secrets", credentialsFile(t, "token root admin "+tokenAdmin)}
+	addr := servingTLS(t, router, auth, &log)
 
 	if err := setPackage(t, addr, tokenWrite, "example.org/next.iso"); status.Code(err) != codes.PermissionDenied {
 		t.Errorf("SetPackage as read-write: %v", err)

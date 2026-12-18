@@ -14,7 +14,6 @@ import (
 	acpb "github.com/openconfig/gnsi/acctz"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 
@@ -38,9 +37,10 @@ func TestTargets(t *testing.T) {
 	settings := t.TempDir()
 	targettest.WriteSettings(t, settings, secrets, shared, targettest.Router{Name: "one", URL: one.URL, Key: one.Key}, targettest.Router{Name: "two", URL: two.URL, Key: two.Key},
 		targettest.Router{Name: "down", URL: "https://" + down, Key: "key-down-41fa"})
+	tlsDir, creds := targettest.NewTLS(t)
 	g := gnmitest.Run(t, func(ctx context.Context, log io.Writer, ready func(net.Addr)) error {
-		return Run(ctx, []string{"-insecure", "-listen", "127.0.0.1:0", "-settings", settings, "-secrets", secrets}, log, func(a, _ net.Addr) { ready(a) })
-	})
+		return Run(ctx, []string{"-tls", tlsDir, "-listen", "127.0.0.1:0", "-settings", settings, "-secrets", secrets}, log, func(a, _ net.Addr) { ready(a) })
+	}, grpc.WithTransportCredentials(creds))
 	c, ctx := g.Client, t.Context()
 	host := func(target string) *gpb.GetRequest {
 		return &gpb.GetRequest{Prefix: &gpb.Path{Target: target}, Path: []*gpb.Path{gnmitest.Path("/vyos/system/host-name")}}
@@ -201,12 +201,8 @@ func TestTargetsAuthorized(t *testing.T) {
 	secrets := credentialsFile(t, "token root admin "+tokenAdmin, "token ops admin "+tokenOps+" targets=one")
 	settings := targettest.Settings(t, secrets, targettest.Router{Name: "one", URL: one.URL, Key: one.Key}, targettest.Router{Name: "two", URL: two.URL, Key: two.Key})
 	// This -settings takes the place of the one serving gives.
-	addr := serving(t, one, []string{"-insecure", "-secrets", secrets, "-settings", settings}, &testkit.Buffer{})
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithPerRPCCredentials(bearerToken(tokenOps)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
+	addr := servingTLS(t, one, []string{"-secrets", secrets, "-settings", settings}, &testkit.Buffer{})
+	conn := addr.dial(t, grpc.WithPerRPCCredentials(bearerToken(tokenOps)))
 	ctx := t.Context()
 	get := func(target string) error {
 		_, err := gpb.NewGNMIClient(conn).Get(ctx, &gpb.GetRequest{Prefix: &gpb.Path{Target: target}, Path: []*gpb.Path{gnmitest.Path("/vyos/system/host-name")}})

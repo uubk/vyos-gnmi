@@ -17,7 +17,6 @@ import (
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
 	kitaccess "github.com/uubk/gnxi-kit/access"
@@ -103,14 +102,9 @@ func inFile(t *testing.T, places kitaccess.Places) []fleet.Target {
 }
 
 // asAdmin is a client of the gateway at addr whose calls carry token.
-func asAdmin(t *testing.T, addr, token string) gpb.GNMIClient {
+func asAdmin(t *testing.T, addr tlsGateway, token string) gpb.GNMIClient {
 	t.Helper()
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithPerRPCCredentials(bearerToken(token)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
-	return gpb.NewGNMIClient(conn)
+	return gpb.NewGNMIClient(addr.dial(t, grpc.WithPerRPCCredentials(bearerToken(token))))
 }
 
 func TestBootstrapTargets(t *testing.T) {
@@ -120,7 +114,7 @@ func TestBootstrapTargets(t *testing.T) {
 	var log testkit.Buffer
 	settings := t.TempDir()
 	secrets := credentialsFile(t, "token root admin "+tokenAdmin)
-	addr := serve(t, []string{"-insecure", "-settings", settings, "-secrets", secrets}, &log)
+	addr := serveTLS(t, []string{"-settings", settings, "-secrets", secrets}, &log)
 	root, ctx := asAdmin(t, addr, tokenAdmin), t.Context()
 	places := kitaccess.Places{Settings: store.Dir(settings), Secrets: store.Dir(secrets)}
 	if _, err := places.Settings.Load(ctx, targetsKey); !errors.Is(err, os.ErrNotExist) {
@@ -190,7 +184,7 @@ func TestTargetsChanged(t *testing.T) {
 	one := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"one"}}`)
 	two := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"two"}}`)
 	at, places := listed(t, testDefaults, targettest.Router{Name: "one", URL: one.URL, Key: one.Key})
-	addr := serving(t, one, append([]string{"-insecure"}, at...), &testkit.Buffer{})
+	addr := servingTLS(t, one, at, &testkit.Buffer{})
 	root, ctx := asAdmin(t, addr, tokenAdmin), t.Context()
 	host := func(target string) error {
 		_, err := root.Get(ctx, &gpb.GetRequest{Prefix: &gpb.Path{Target: target}, Path: []*gpb.Path{gnmitest.Path("/vyos/system/host-name")}})
@@ -343,7 +337,7 @@ func TestTargetsDefaults(t *testing.T) {
 	at, places := listed(t, targettest.Shared("guard", "0", "state-poll", "0"),
 		targettest.Router{Name: "one", URL: one.URL, Key: one.Key}, targettest.Router{Name: "two", URL: two.URL, Key: two.Key})
 	var log testkit.Buffer
-	addr := serving(t, one, append([]string{"-insecure"}, at...), &log)
+	addr := servingTLS(t, one, at, &log)
 	root, ctx := asAdmin(t, addr, tokenAdmin), t.Context()
 	host := func(target string) error {
 		_, err := root.Get(ctx, &gpb.GetRequest{Prefix: &gpb.Path{Target: target}, Path: []*gpb.Path{gnmitest.Path("/vyos/system/host-name")}})
@@ -452,7 +446,7 @@ func TestTargetChangedWhileBusy(t *testing.T) {
 		return nil
 	}
 	at, places := listed(t, testDefaults, targettest.Router{Name: "one", URL: one.URL, Key: one.Key})
-	addr := serving(t, one, append([]string{"-insecure"}, at...), &testkit.Buffer{})
+	addr := servingTLS(t, one, at, &testkit.Buffer{})
 	// Before the gateway stops, which waits for the change in progress.
 	var releasing sync.Once
 	free := func() { releasing.Do(func() { close(release) }) }
@@ -513,7 +507,7 @@ func TestTargetChangedWhilePending(t *testing.T) {
 	one := vyosfake.New(t, vyos.Pinned().Pin.Version, `{"system":{"host-name":"one","config-management":{"commit-confirm":{"action":"reload"}}}}`)
 	one.OnConfirm = func() error { return errors.New("the confirm is lost") }
 	at, _ := listed(t, targettest.Shared("guard", "1m", "state-poll", "0"), targettest.Router{Name: "one", URL: one.URL, Key: one.Key})
-	addr := serving(t, one, append([]string{"-insecure"}, at...), &testkit.Buffer{})
+	addr := servingTLS(t, one, at, &testkit.Buffer{})
 	admin, ctx := asAdmin(t, addr, tokenAdmin), t.Context()
 	oper := func(leaf string) string {
 		resp, err := admin.Get(ctx, &gpb.GetRequest{Path: []*gpb.Path{gnmitest.Path("/gateway-oper/target[name=one]/" + leaf)}})

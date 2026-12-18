@@ -17,5 +17,6 @@ in its secrets. Should the gateway stop in between, it can no longer read the ro
 to the gateway's secrets as `api-key.<target name>` and restart it.
 
 Build with `make build`, or use `ghcr.io/uubk/vyos-gnmi`. Run `vyos-gnmi -h` for its flags.
+The gRPC listener requires `-tls`. Point it at an empty directory to generate a self-signed server certificate.
 
 Status: pre-alpha. Not affiliated with VyOS or Sentrium.

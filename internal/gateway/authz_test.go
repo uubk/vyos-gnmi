@@ -32,7 +32,7 @@ func policy(also bool) string {
 }
 
 // rotating starts a Rotate as root and uploads the policy of the version.
-func rotating(t *testing.T, addr, version, text string, force bool) (grpc.BidiStreamingClient[apb.RotateAuthzRequest, apb.RotateAuthzResponse], error) {
+func rotating(t *testing.T, addr tlsGateway, version, text string, force bool) (grpc.BidiStreamingClient[apb.RotateAuthzRequest, apb.RotateAuthzResponse], error) {
 	t.Helper()
 	stream, err := apb.NewAuthzClient(connect(t, addr, tokenAdmin)).Rotate(t.Context())
 	if err != nil {
@@ -57,7 +57,7 @@ func finalize(t *testing.T, stream grpc.BidiStreamingClient[apb.RotateAuthzReque
 }
 
 // capabilities is the code of a Capabilities as the caller of token.
-func capabilities(t *testing.T, addr, token string) codes.Code {
+func capabilities(t *testing.T, addr tlsGateway, token string) codes.Code {
 	t.Helper()
 	_, err := gpb.NewGNMIClient(connect(t, addr, token)).Capabilities(t.Context(), &gpb.CapabilityRequest{})
 	return status.Code(err)

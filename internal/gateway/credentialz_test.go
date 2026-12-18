@@ -17,7 +17,6 @@ import (
 	crpb "github.com/openconfig/gnsi/credentialz"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
 	"github.com/uubk/gnxi-kit/gnmitest"
@@ -244,11 +243,7 @@ func TestCredentialzRouterChanged(t *testing.T) {
 	}}}); err != nil {
 		t.Fatalf("allowed authentication: %v", err)
 	}
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()), grpc.WithPerRPCCredentials(bearerToken(tokenAdmin)))
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
+	conn := addr.dial(t, grpc.WithPerRPCCredentials(bearerToken(tokenAdmin)))
 	if _, err := gpb.NewGNMIClient(conn).Set(ctx, &gpb.SetRequest{Update: []*gpb.Update{{Path: gnmitest.Path("/gateway/target[name=" + testTarget + "]/tls-insecure"),
 		Val: &gpb.TypedValue{Value: &gpb.TypedValue_BoolVal{BoolVal: false}}}}}); err != nil {
 		t.Fatalf("changing the router: %v", err)
