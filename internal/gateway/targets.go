@@ -3,7 +3,6 @@ package gateway
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"net/url"
 	"slices"
@@ -65,16 +64,12 @@ func readTargets(ctx context.Context, at kitaccess.Places) (targetSet, error) {
 }
 
 // merge returns the targets a Set leaves whose edit of the tree of Config is
-// wanted. A change that leaves no router is refused: a Delete of the root
-// without a target, as a client of one router sends it, reaches the gateway.
+// wanted.
 func (t targetSet) merge(wanted *data.Node) (targetSet, error) {
 	var next targetSet
 	doc, err := fleet.Read(wanted)
 	if err != nil {
 		return next, err
-	}
-	if len(doc.Targets) == 0 && len(t.inForce) > 0 {
-		return next, errors.New("a change of the gateway leaves it no router; the last one is removed from the targets file")
 	}
 	if next.doc, next.keys, err = fleet.Merge(t.doc, t.keys, doc); err != nil {
 		return next, err
@@ -164,9 +159,7 @@ func (c ownConfig) Current() (*data.Snapshot, <-chan struct{}) { return c.f.conf
 // those removed or changed once their changes in progress end, and starts
 // those added or changed. Keys read back as redacted stay as fleet.Merge
 // says; those no target keeps any more are removed from the secrets after the
-// targets file. A change that leaves no router is refused: a Delete of the
-// root without a target, as a client of one router sends it, reaches the
-// gateway.
+// targets file.
 func (c ownConfig) Change(ctx context.Context, edit func(*data.Node) (*data.Node, error)) (*data.Snapshot, error) {
 	f := c.f
 	select {

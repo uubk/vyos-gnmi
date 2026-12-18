@@ -233,14 +233,6 @@ func TestTargetsChanged(t *testing.T) {
 		return err == nil && gnmitest.Value(resp.Notification[0].Update[0].Val) == "false"
 	})
 
-	// A Delete of the root without a target, as a client of a single router
-	// sends it, reaches the gateway.
-	if err := set(root, &gpb.SetRequest{Delete: []*gpb.Path{gnmitest.Path("/")}}); status.Code(err) != codes.InvalidArgument {
-		t.Errorf("removing every router: %v", err)
-	}
-	if got := inFile(); len(got) != 2 {
-		t.Errorf("after removing every router, the targets file holds %+v", got)
-	}
 	if err := set(root, &gpb.SetRequest{Delete: []*gpb.Path{gnmitest.Path("/gateway/target[name=two]")}}); err != nil {
 		t.Fatalf("removing two: %v", err)
 	}
@@ -252,6 +244,20 @@ func TestTargetsChanged(t *testing.T) {
 	}
 	if _, err := places.Secrets.Load(ctx, targettest.APIKeyPrefix+"two"); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("the key of two removed: %v", err)
+	}
+
+	// The last router leaves too.
+	if err := set(root, &gpb.SetRequest{Delete: []*gpb.Path{gnmitest.Path("/gateway/target[name=one]")}}); err != nil {
+		t.Fatalf("removing one: %v", err)
+	}
+	if err := host("one"); status.Code(err) != codes.NotFound {
+		t.Errorf("Get of one once removed: %v", err)
+	}
+	if got := inFile(); len(got) != 0 {
+		t.Errorf("after removing every router, the targets file holds %+v", got)
+	}
+	if _, err := places.Secrets.Load(ctx, targettest.APIKeyPrefix+"one"); !errors.Is(err, os.ErrNotExist) {
+		t.Errorf("the key of one removed: %v", err)
 	}
 }
 
