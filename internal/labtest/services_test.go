@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
 	vyos "github.com/uubk/vyos-gnmi/schema"
 )
 

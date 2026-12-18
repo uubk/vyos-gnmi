@@ -13,7 +13,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	vyos "github.com/uubk/vyos-gnmi/schema"
 )

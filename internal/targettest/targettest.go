@@ -12,9 +12,9 @@ import (
 	"testing"
 
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/auth"
-	"github.com/uubk/gnxi-kit/store"
+	"github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/auth"
+	"github.com/uubk/gnxi-kit/v2/store"
 	"github.com/uubk/vyos-gnmi/fleet"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"

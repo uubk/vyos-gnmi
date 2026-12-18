@@ -21,9 +21,9 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/status"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/store"
-	"github.com/uubk/gnxi-kit/testkit"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/store"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	vyos "github.com/uubk/vyos-gnmi/schema"

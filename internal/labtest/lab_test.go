@@ -16,8 +16,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/gnxi-kit/gnmitest"
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	native "github.com/uubk/vyos-gnmi/data"
 	"github.com/uubk/vyos-gnmi/internal/gateway"
 	"github.com/uubk/vyos-gnmi/internal/targettest"

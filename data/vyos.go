@@ -4,10 +4,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/uubk/gnxi-kit/orderedjson"
-	"github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/orderedjson"
+	"github.com/uubk/gnxi-kit/v2/tree"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 	vyos "github.com/uubk/vyos-gnmi/schema"
 )
 

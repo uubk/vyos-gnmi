@@ -6,8 +6,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
-	validate "github.com/uubk/gnxi-kit/schematest"
+	"github.com/uubk/gnxi-kit/v2/schema"
+	validate "github.com/uubk/gnxi-kit/v2/schematest"
 )
 
 // Generated checks that the YANG module of each schema committed in dir is

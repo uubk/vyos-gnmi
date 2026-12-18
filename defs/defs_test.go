@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 	vyos "github.com/uubk/vyos-gnmi/schema"
 )
 

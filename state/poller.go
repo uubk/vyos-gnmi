@@ -12,7 +12,7 @@ import (
 	"sync"
 	"time"
 
-	data "github.com/uubk/gnxi-kit/tree"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/vyos-gnmi/vyosapi"
 )
 

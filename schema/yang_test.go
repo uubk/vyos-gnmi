@@ -5,8 +5,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
-	validate "github.com/uubk/gnxi-kit/schematest"
+	"github.com/uubk/gnxi-kit/v2/schema"
+	validate "github.com/uubk/gnxi-kit/v2/schematest"
 	"github.com/uubk/vyos-gnmi/internal/schematest"
 	vyos "github.com/uubk/vyos-gnmi/schema"
 )

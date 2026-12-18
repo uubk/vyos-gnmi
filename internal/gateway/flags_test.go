@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	data "github.com/uubk/gnxi-kit/tree"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/vyos-gnmi/fleet"
 )
 

@@ -9,7 +9,7 @@ import (
 
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
 	apb "github.com/openconfig/gnsi/authz"
-	"github.com/uubk/gnxi-kit/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	vyos "github.com/uubk/vyos-gnmi/schema"
 	"google.golang.org/grpc"

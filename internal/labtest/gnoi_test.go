@@ -15,7 +15,7 @@ import (
 	spb "github.com/openconfig/gnoi/system"
 	tpb "github.com/openconfig/gnoi/types"
 
-	"github.com/uubk/gnxi-kit/testkit"
+	"github.com/uubk/gnxi-kit/v2/testkit"
 	"github.com/uubk/vyos-gnmi/vyosapi"
 )
 

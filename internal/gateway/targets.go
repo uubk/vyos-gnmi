@@ -13,9 +13,9 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	kitaccess "github.com/uubk/gnxi-kit/access"
-	"github.com/uubk/gnxi-kit/store"
-	data "github.com/uubk/gnxi-kit/tree"
+	kitaccess "github.com/uubk/gnxi-kit/v2/access"
+	"github.com/uubk/gnxi-kit/v2/store"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 	"github.com/uubk/vyos-gnmi/fleet"
 )
 

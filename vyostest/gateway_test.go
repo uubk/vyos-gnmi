@@ -7,7 +7,7 @@ import (
 	"time"
 
 	gpb "github.com/openconfig/gnmi/proto/gnmi"
-	"github.com/uubk/gnxi-kit/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
 	"github.com/uubk/vyos-gnmi/vyostest"
 	"google.golang.org/grpc"
 )

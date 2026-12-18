@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/gnmitest"
+	"github.com/uubk/gnxi-kit/v2/gnmitest"
 )
 
 // The routing the lab routers are set up with: lab1 has static routes, a

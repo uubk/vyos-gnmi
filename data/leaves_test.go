@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	kit "github.com/uubk/gnxi-kit/tree"
+	kit "github.com/uubk/gnxi-kit/v2/tree"
 )
 
 func pathText(p kit.Path) string {

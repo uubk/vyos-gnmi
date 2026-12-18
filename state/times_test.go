@@ -4,8 +4,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/schema"
-	data "github.com/uubk/gnxi-kit/tree"
+	"github.com/uubk/gnxi-kit/v2/schema"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 )
 
 var timesSchema = module("times", "Test.",

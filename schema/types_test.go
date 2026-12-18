@@ -3,7 +3,7 @@ package schema
 import (
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 )
 
 func TestNames(t *testing.T) {

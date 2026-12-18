@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	data "github.com/uubk/gnxi-kit/tree"
+	data "github.com/uubk/gnxi-kit/v2/tree"
 )
 
 // timeJitter is how far, in seconds, a time computed from an age may move

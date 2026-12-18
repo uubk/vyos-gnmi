@@ -4,7 +4,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"github.com/uubk/gnxi-kit/metrics"
+	"github.com/uubk/gnxi-kit/v2/metrics"
 )
 
 // metricsPrefix starts the names of the metrics of the gateway.

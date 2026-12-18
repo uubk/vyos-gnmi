@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 )
 
 var kindNames = []string{schema.Container: "container", schema.List: "list", schema.Leaf: "leaf", schema.LeafList: "leaf-list", schema.Flag: "flag"}

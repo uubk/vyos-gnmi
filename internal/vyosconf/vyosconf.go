@@ -10,7 +10,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 	"github.com/uubk/vyos-gnmi/defs"
 	"github.com/uubk/vyos-gnmi/fleet"
 	vyos "github.com/uubk/vyos-gnmi/schema"

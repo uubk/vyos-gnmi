@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	kit "github.com/uubk/gnxi-kit/tree"
+	kit "github.com/uubk/gnxi-kit/v2/tree"
 )
 
 func commandLines(cmds []Command) []string {

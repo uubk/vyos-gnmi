@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/uubk/gnxi-kit/store"
+	"github.com/uubk/gnxi-kit/v2/store"
 )
 
 // authority is a certificate authority of a test.

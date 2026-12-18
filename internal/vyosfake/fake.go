@@ -14,7 +14,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/uubk/gnxi-kit/schema"
+	"github.com/uubk/gnxi-kit/v2/schema"
 	native "github.com/uubk/vyos-gnmi/data"
 	vyos "github.com/uubk/vyos-gnmi/schema"
 )

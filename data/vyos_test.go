@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	kit "github.com/uubk/gnxi-kit/tree"
+	kit "github.com/uubk/gnxi-kit/v2/tree"
 
 	vyos "github.com/uubk/vyos-gnmi/schema"
 )
