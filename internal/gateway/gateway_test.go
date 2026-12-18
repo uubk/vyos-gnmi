@@ -4,6 +4,8 @@ import (
 	"context"
 	"io"
 	"net"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -450,5 +452,40 @@ func TestRouterCleartextWarned(t *testing.T) {
 		if warned := strings.Contains(g.Log.String(), warning); warned != (scheme == "http") {
 			t.Errorf("%s: warned %t:\n%s", scheme, warned, g.Log.String())
 		}
+	}
+}
+
+// A change of the router's key the gateway signs in with switches the
+// gateway to it, keeps it in the secrets, and a later change of the targets
+// starts the router with it.
+func TestOwnKeyRotated(t *testing.T) {
+	router := vyosfake.New(t, vyos.Pinned().Pin.Version, `{}`)
+	router.SetConfig(`{"system":{"host-name":"r","config-management":{"commit-confirm":{"action":"reload"}}},` +
+		`"service":{"https":{"api":{"keys":{"id":{"gnmi":{"key":"` + router.Key + `"}}}}}}}`)
+	secrets := t.TempDir()
+	args := withRouter(t, router, targettest.Shared("state-poll", "0"), []string{"-insecure", "-listen", "127.0.0.1:0", "-secrets", secrets})
+	r := gnmitest.Run(t, func(ctx context.Context, log io.Writer, ready func(net.Addr)) error {
+		return Run(ctx, args, log, func(a, _ net.Addr) { ready(a) })
+	}, targettest.Target(testTarget)...)
+	conn, err := grpc.NewClient(r.Conn.Target(), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { conn.Close() })
+	g := &gateway{t: t, client: r.Client, own: gpb.NewGNMIClient(conn), log: r.Log}
+	g.await("/vyos/system/host-name", gpb.GetRequest_ALL, 5*time.Second)
+	router.Restarting = 2
+	if err := g.set("/vyos/service/https/api/keys/id[name=gnmi]/key", "rotated-key"); err != nil {
+		t.Fatalf("%v\n%s", err, g.log.String())
+	}
+	if kept, err := os.ReadFile(filepath.Join(secrets, targettest.APIKeyPrefix+testTarget)); err != nil || string(kept) != "rotated-key" {
+		t.Errorf("the secrets hold %q, %v", kept, err)
+	}
+	if err := g.setOwn("/gateway/target[name="+testTarget+"]/reread", "1m"); err != nil {
+		t.Fatal(err)
+	}
+	g.await("/vyos/system/host-name", gpb.GetRequest_ALL, 5*time.Second)
+	if err := g.set("/vyos/system/host-name", "r2"); err != nil {
+		t.Errorf("a change after the router started again: %v", err)
 	}
 }

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"net/http"
-	"slices"
 	"strings"
 	"time"
 
@@ -26,20 +25,17 @@ const (
 	differencesLogged = 10
 )
 
-// ownAPI is the part of the configuration that the router's API serves
-// from. VyOS 2026.11.26-0016-rolling commits a change of it after its
-// answer and restarts the API. Nothing tells when the commit is done: the
-// configuration it shows is the one being committed. Its commit-confirm in
-// that path is not dependable either, and the next change is committed
-// along with one that still waits.
-var ownAPI = []string{"service", "https"}
-
 // errPending refuses what would go to the router while a change of it is
 // unconfirmed.
 var errPending = status.Error(codes.FailedPrecondition, "an unconfirmed change is pending: the router reverts it by itself, try again after the commit-confirm window")
 
 // actionPath is where the router says how it reverts an unconfirmed commit.
-var actionPath = []string{"system", "config-management", "commit-confirm", "action"}
+var actionPath = []data.Elem{{Name: "system"}, {Name: "config-management"}, {Name: "commit-confirm"}, {Name: "action"}}
+
+// keyPath is where the router holds the API key of the entry id.
+func keyPath(id string) []data.Elem {
+	return []data.Elem{{Name: "service"}, {Name: "https"}, {Name: "api"}, {Name: "keys"}, {Name: "id", Keys: map[string]string{"name": id}}, {Name: "key"}}
+}
 
 // Change reads the configuration, makes the router hold what edit returns
 // for it, and returns the configuration read back. An error carries a gRPC
@@ -79,9 +75,23 @@ func (d *Device) Change(ctx context.Context, edit func(*data.Node) (*data.Node, 
 			"the router reverts an unconfirmed commit by reboot, or would after this change: keep \"set system config-management commit-confirm action reload\" configured on it, or state allow-reboot for the router in the targets file")
 	}
 
-	if touches(cmds, ownAPI) {
-		return nil, status.Error(codes.FailedPrecondition,
-			"a change of \"service https\", which the router's API runs on, is not made through the gateway: the router commits it after its answer, and nothing tells when or whether. Make it on the router")
+	// The client's key changes with the router's: VyOS takes the new one
+	// once it has committed the change.
+	oldKey, newKey := d.api.Key(), ""
+	if d.o.KeyID != "" {
+		was, _ := leaf(before.Tree, keyPath(d.o.KeyID))
+		if is, ok := leaf(wanted, keyPath(d.o.KeyID)); ok && is != was {
+			newKey = is
+		}
+	}
+	var saveKey func(context.Context, string) error
+	if newKey != "" && d.o.HoldKey != nil {
+		save, release, err := d.o.HoldKey(ctx)
+		if err != nil {
+			return nil, err
+		}
+		defer release()
+		saveKey = save
 	}
 
 	// Nothing is sent once ctx ends.
@@ -105,12 +115,55 @@ func (d *Device) Change(ctx context.Context, edit func(*data.Node) (*data.Node, 
 		d.unconfirmed()
 		return nil, status.Errorf(codes.Unavailable, "the change was sent and its outcome is unknown: %v", err)
 	}
-	if background {
-		// Someone else's change of the API waited in the router's session:
-		// the router commits both after its answer.
-		d.unconfirmed()
-		return nil, status.Error(codes.Unavailable, "the router commits this change after its answer, together with a change of its API that was waiting: its outcome is unknown")
+	if newKey != "" {
+		d.api.SetKey(newKey)
 	}
+	var after *data.Snapshot
+	if background {
+		after, err = d.afterRestart(ctx)
+	} else {
+		after, err = d.confirmed(ctx)
+	}
+	if err != nil {
+		// With the guard the router reverts the change, its key with it.
+		if newKey != "" && d.o.Guard > 0 {
+			d.api.SetKey(oldKey)
+		}
+		return nil, err
+	}
+	var keyErr error
+	if saveKey != nil {
+		if err := saveKey(ctx, newKey); err != nil {
+			d.log.Error("the router holds a new API key the gateway cannot keep: it loses the router when it restarts", "err", err)
+			keyErr = status.Errorf(codes.Internal, "the change holds but its new API key cannot be kept, the gateway loses the router when it restarts: %v", err)
+		}
+	}
+	d.clearStale()
+	d.reportDifference(wanted, after.Tree)
+	if err := d.save(ctx); err != nil {
+		return nil, err
+	}
+	if keyErr != nil {
+		return nil, keyErr
+	}
+	return after, nil
+}
+
+// readBack reads the router after a change. With the guard, the confirm
+// has to reach the router within the window that starts with the commit:
+// the read takes at most half of it.
+func (d *Device) readBack(ctx context.Context) (*data.Snapshot, error) {
+	if d.o.Guard > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, time.Duration(d.o.Guard)*time.Minute/2)
+		defer cancel()
+	}
+	return d.read(ctx)
+}
+
+// confirmed reads the router back after a change it committed before its
+// answer and, with the guard, confirms it.
+func (d *Device) confirmed(ctx context.Context) (*data.Snapshot, error) {
 	after, err := d.readBack(ctx)
 	if err != nil {
 		d.unconfirmed()
@@ -131,24 +184,50 @@ func (d *Device) Change(ctx context.Context, edit func(*data.Node) (*data.Node, 
 			return nil, status.Error(codes.Unavailable, "the router had no commit waiting for the confirm: the change was reverted before it could be confirmed")
 		}
 	}
-	d.clearStale()
-	d.reportDifference(wanted, after.Tree)
-	if err := d.save(ctx); err != nil {
-		return nil, err
-	}
 	return after, nil
 }
 
-// readBack reads the router after a change. With the guard, the confirm
-// has to reach the router within the window that starts with the commit:
-// the read takes at most half of it.
-func (d *Device) readBack(ctx context.Context) (*data.Snapshot, error) {
-	if d.o.Guard > 0 {
-		var cancel context.CancelFunc
-		ctx, cancel = context.WithTimeout(ctx, time.Duration(d.o.Guard)*time.Minute/2)
-		defer cancel()
+// afterRestart waits for a change the router commits after its answer.
+// VyOS 2026.11.26-0016-rolling does so for a change of "service https",
+// and for any change while one of it waits in its session, and restarts
+// its API; the configuration it shows meanwhile is the one being
+// committed. With the guard the change holds once a confirm stops the
+// timer, which starts when the commit ends; without, once the router can
+// be read. Either needs the router reachable as the change leaves it.
+func (d *Device) afterRestart(ctx context.Context) (*data.Snapshot, error) {
+	wait, cancel := context.WithTimeout(ctx, d.o.ChangeTimeout)
+	defer cancel()
+	// last is what the last attempt before the deadline met.
+	last := errors.New("no commit waited for the confirm")
+	for {
+		var err error
+		if d.o.Guard == 0 {
+			var after *data.Snapshot
+			if after, err = d.read(wait); err == nil {
+				return after, nil
+			}
+		} else {
+			var stopped bool
+			if stopped, err = d.api.Confirm(wait); err == nil && stopped {
+				break
+			}
+		}
+		if err != nil && wait.Err() == nil {
+			last = err
+		}
+		select {
+		case <-wait.Done():
+			d.unconfirmed()
+			return nil, status.Errorf(codes.Unavailable, "the router commits this change after its answer and was not reached as the change leaves it within %v, the router reverts it unless a confirm reached it: %v", d.o.ChangeTimeout, last)
+		case <-time.After(d.o.Retry):
+		}
 	}
-	return d.read(ctx)
+	after, err := d.read(ctx)
+	if err != nil {
+		d.unsaved = d.o.Save
+		return nil, status.Errorf(codes.Unavailable, "the change holds but the router cannot be read after it: %v", err)
+	}
+	return after, nil
 }
 
 // save saves the configuration when the gateway saves after a change. A
@@ -185,16 +264,6 @@ func (d *Device) refused(ctx context.Context, apiErr *vyosapi.Error) error {
 		}
 	}
 	return status.Errorf(codes.Aborted, "the router failed to commit the change, nothing was applied: %s", message)
-}
-
-// touches reports whether a command changes something at or below prefix.
-func touches(cmds []native.Command, prefix []string) bool {
-	for _, c := range cmds {
-		if len(c.Path) >= len(prefix) && slices.Equal(c.Path[:len(prefix)], prefix) {
-			return true
-		}
-	}
-	return false
 }
 
 func (d *Device) setStale() {
@@ -259,13 +328,10 @@ func revertsByReload(tree *data.Node) bool {
 	return ok && action == actionReload
 }
 
-// leaf is the value of the leaf at the path of names under the root of
-// tree, false when it has none.
-func leaf(tree *data.Node, names []string) (string, bool) {
-	elems := []data.Elem{{Name: tree.Schema().Name}}
-	for _, name := range names {
-		elems = append(elems, data.Elem{Name: name})
-	}
+// leaf is the value of the leaf at the path under the root of tree, false
+// when it has none.
+func leaf(tree *data.Node, path []data.Elem) (string, bool) {
+	elems := append([]data.Elem{{Name: tree.Schema().Name}}, path...)
 	p, err := data.Resolve(tree.Schema(), elems)
 	if err != nil {
 		return "", false

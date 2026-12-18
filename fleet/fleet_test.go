@@ -39,7 +39,7 @@ func same(a, b any) bool {
 // builtin is a target whose members are neither the defaults' nor its own.
 func builtin(name, address, key string) fleet.Target {
 	return fleet.Target{Name: name, Address: address, APIKey: key, Reread: 5 * time.Minute, Save: true, Guard: 2, StatePoll: 10 * time.Second,
-		StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000}
+		StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"}
 }
 
 // A router runs with the members its entry states, else those of the
@@ -47,7 +47,7 @@ func builtin(name, address, key string) fleet.Target {
 // it; a member that does not fit is refused where it is stated.
 func TestRouters(t *testing.T) {
 	stated := &fleet.Members{TLSInsecure: b(true), Reread: s("1s"), Save: b(false), Guard: s("0"), AllowReboot: b(true), StatePoll: s("0"),
-		StateMaxRoutes: n(0), StateMaxBGPPrefixes: n(5)}
+		StateMaxRoutes: n(0), StateMaxBGPPrefixes: n(5), APIKeyID: s("infra")}
 	own := fleet.Keys{"a": "key-a", "b": "key-b"}
 	cases := []struct {
 		name string
@@ -67,7 +67,7 @@ func TestRouters(t *testing.T) {
 			doc:  fleet.Doc{Defaults: stated, Targets: []fleet.Entry{entry("a", one, fleet.Redacted, fleet.Members{})}},
 			keys: own,
 			want: []fleet.Target{{Name: "a", Address: one, APIKey: "key-a", TLSInsecure: true, Reread: time.Second, Guard: 0, AllowReboot: true,
-				StateMaxBGPPrefixes: 5}},
+				StateMaxBGPPrefixes: 5, APIKeyID: "infra"}},
 		},
 		{
 			name: "its own over the defaults",
@@ -76,14 +76,14 @@ func TestRouters(t *testing.T) {
 				entry("b", two, fleet.Redacted, fleet.Members{}),
 			}},
 			keys: own,
-			want: []fleet.Target{{Name: "a", Address: one, APIKey: "key-a", Save: true, Reread: 3 * time.Second, Guard: 2, StatePoll: 2 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000},
-				{Name: "b", Address: two, APIKey: "key-b", Save: true, Reread: time.Second, Guard: 2, StatePoll: 2 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000}},
+			want: []fleet.Target{{Name: "a", Address: one, APIKey: "key-a", Save: true, Reread: 3 * time.Second, Guard: 2, StatePoll: 2 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"},
+				{Name: "b", Address: two, APIKey: "key-b", Save: true, Reread: time.Second, Guard: 2, StatePoll: 2 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"}},
 		},
 		{
 			name: "a guard of an hour and a half",
 			doc:  fleet.Doc{Targets: []fleet.Entry{entry("a", one, fleet.Redacted, fleet.Members{Guard: s("1h30m")})}},
 			keys: own,
-			want: []fleet.Target{{Name: "a", Address: one, APIKey: "key-a", Save: true, Reread: 5 * time.Minute, Guard: 90, StatePoll: 10 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000}},
+			want: []fleet.Target{{Name: "a", Address: one, APIKey: "key-a", Save: true, Reread: 5 * time.Minute, Guard: 90, StatePoll: 10 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"}},
 		},
 		{name: "no key", doc: fleet.Doc{Targets: []fleet.Entry{entry("a", one, "", fleet.Members{})}}, keys: fleet.Keys{"b": "key-b"},
 			err: "a has no api-key: state one in the Set"},
@@ -101,6 +101,8 @@ func TestRouters(t *testing.T) {
 			err: `the target "a": state-poll takes a duration of at least 1s, or 0 to serve no state, not "500ms"`},
 		{name: "state poll below zero", doc: fleet.Doc{Targets: []fleet.Entry{entry("a", one, fleet.Redacted, fleet.Members{StatePoll: s("-1s")})}}, keys: own,
 			err: `the target "a": state-poll takes a duration of at least 1s, or 0 to serve no state, not "-1s"`},
+		{name: "a bad API key entry", doc: fleet.Doc{Defaults: &fleet.Members{APIKeyID: s("my key")}, Targets: []fleet.Entry{entry("a", one, fleet.Redacted, fleet.Members{})}}, keys: own,
+			err: `defaults: api-key-id takes letters, digits, '.', '_' and '-', not "my key"`},
 		{name: "a bad name", doc: fleet.Doc{Targets: []fleet.Entry{entry("a b", one, fleet.Redacted, fleet.Members{})}}, keys: own,
 			err: "the name of target 1"},
 		{name: "an address with a password", doc: fleet.Doc{Targets: []fleet.Entry{entry("a", "https://admin:pw@192.0.2.1", fleet.Redacted, fleet.Members{})}}, keys: own,

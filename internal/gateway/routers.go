@@ -3,7 +3,9 @@ package gateway
 import (
 	"context"
 	"crypto/tls"
+	"fmt"
 	"log/slog"
+	"maps"
 	"net"
 	"net/http"
 	"slices"
@@ -136,7 +138,8 @@ func (f *routerSet) newRouter(t fleet.Target, pending time.Time) *router {
 	api := vyosapi.New(t.Address, t.APIKey, &http.Client{Transport: transport})
 	tlog := f.log.With("target", t.Name)
 	r := &router{Target: t, transport: transport, dev: track(device.New(api, f.schema,
-		device.Options{Reread: t.Reread, Guard: t.Guard, AllowReboot: t.AllowReboot, Save: t.Save, PendingUntil: pending}, tlog),
+		device.Options{Reread: t.Reread, Guard: t.Guard, AllowReboot: t.AllowReboot, Save: t.Save, PendingUntil: pending,
+			KeyID: t.APIKeyID, HoldKey: f.holdKey(t.Name)}, tlog),
 		func(err error) { f.sets.Set(t.Name, outcome(err)) })}
 	// One poller per state area. They ask the router beside the device's
 	// reads and changes, never in their turn: a change does not wait for a
@@ -153,6 +156,41 @@ func (f *routerSet) newRouter(t fleet.Target, pending time.Time) *router {
 	r.gnmi = gnmi.NewServer(gnmi.Model{Schema: f.schema.Schema, Source: r.dev}, tlog, stateModels...)
 	r.gnoi = gnoi.New(t.Name, r.dev, tlog)
 	return r
+}
+
+// holdKey waits for the turn to change the targets, which a change of the
+// API key of the router of the target name needs. save writes the key to
+// the secrets and makes it the target's, without starting the router
+// again: its client carries the key already.
+func (f *routerSet) holdKey(name string) func(context.Context) (func(context.Context, string) error, func(), error) {
+	return func(ctx context.Context) (func(context.Context, string) error, func(), error) {
+		select {
+		case f.changing <- struct{}{}:
+		case <-ctx.Done():
+			return nil, nil, status.FromContextError(ctx.Err()).Err()
+		}
+		save := func(ctx context.Context, key string) error {
+			if err := f.o.at.Secrets.Save(ctx, map[string][]byte{fleet.APIKeyPrefix + name: []byte(key)}); err != nil {
+				return fmt.Errorf("write the API key to the secrets: %w", err)
+			}
+			f.mu.Lock()
+			defer f.mu.Unlock()
+			keys := maps.Clone(f.targets.keys)
+			keys[name] = key
+			inForce := slices.Clone(f.targets.inForce)
+			for i := range inForce {
+				if inForce[i].Name == name {
+					inForce[i].APIKey = key
+				}
+			}
+			f.targets.keys, f.targets.inForce = keys, inForce
+			if r := f.byName[name]; r != nil {
+				r.APIKey = key
+			}
+			return nil
+		}
+		return save, func() { <-f.changing }, nil
+	}
 }
 
 // start runs the router until ctx ends or the router is stopped.

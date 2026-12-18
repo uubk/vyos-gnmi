@@ -74,7 +74,7 @@ func listedRouter(name, address, key string) fleet.Target {
 		panic(err)
 	}
 	return fleet.Target{Name: name, Address: address, APIKey: key, TLSInsecure: true, Reread: reread, Save: true,
-		StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000}
+		StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"}
 }
 
 // listed writes the targets file of routers, which take the members of

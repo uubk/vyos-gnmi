@@ -44,6 +44,10 @@ module vyos-gnmi-gateway {
         description "The most prefixes of one address family whose BGP table is read; above it only their number is served; 0 reads no table; 10000 unless stated";
         type uint32;
       }
+      leaf api-key-id {
+        description "The entry of \"service https api keys id\" that holds the gateway's API key: a change of its key changes the gateway's along with the router's; \"gnmi\" unless stated";
+        type string;
+      }
     }
     list target {
       key "name";
@@ -90,6 +94,10 @@ module vyos-gnmi-gateway {
       leaf state-max-bgp-prefixes {
         description "The most prefixes of one address family whose BGP table is read; above it only their number is served; 0 reads no table; 10000 unless stated";
         type uint32;
+      }
+      leaf api-key-id {
+        description "The entry of \"service https api keys id\" that holds the gateway's API key: a change of its key changes the gateway's along with the router's; \"gnmi\" unless stated";
+        type string;
       }
     }
   }

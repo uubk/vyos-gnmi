@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -15,6 +16,7 @@ import (
 
 	"github.com/uubk/gnxi-kit/gnmitest"
 	"github.com/uubk/gnxi-kit/testkit"
+	native "github.com/uubk/vyos-gnmi/data"
 	"github.com/uubk/vyos-gnmi/internal/targettest"
 	"github.com/uubk/vyos-gnmi/internal/vyosfake"
 	vyos "github.com/uubk/vyos-gnmi/schema"
@@ -117,9 +119,10 @@ func TestMetrics(t *testing.T) {
 	if err := set(describe, stringVal("x")); err != nil {
 		t.Errorf("a change the router holds already: %v", err)
 	}
-	// A change of the router's own API is refused before anything is sent.
-	if err := set("/vyos/service/https/api/rest/debug", &gpb.TypedValue{Value: &gpb.TypedValue_JsonVal{JsonVal: []byte(`[null]`)}}); err == nil {
-		t.Error("a change of the router's own API was made")
+	// A change the router refuses.
+	up.OnConfigure = func([]native.Command, int) error { return errors.New("Configuration path is not valid") }
+	if err := set(describe, stringVal("y")); err == nil {
+		t.Error("a change the router refuses was made")
 	}
 
 	_, body := scrape(t, metrics, "/metrics")
@@ -136,7 +139,7 @@ func TestMetrics(t *testing.T) {
 		`vyos_gnmi_sets_total{target="up",outcome="applied"} 2`,
 		`vyos_gnmi_sets_total{target="up",outcome="refused"} 1`,
 		`vyos_gnmi_rpcs_total{target="up",service="gnmi.gNMI",method="Set",code="OK"} 2`,
-		`vyos_gnmi_rpcs_total{target="up",service="gnmi.gNMI",method="Set",code="FailedPrecondition"} 1`,
+		`vyos_gnmi_rpcs_total{target="up",service="gnmi.gNMI",method="Set",code="InvalidArgument"} 1`,
 		`vyos_gnmi_rpcs_total{target="",service="gnmi.gNMI",method="Capabilities",code="OK"} 1`,
 		`vyos_gnmi_rpcs_total{target="",service="gnmi.gNMI",method="Get",code="InvalidArgument"} 1`,
 		`vyos_gnmi_rpc_duration_seconds_count{target="up",service="gnmi.gNMI",method="Set"} 3`,

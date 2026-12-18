@@ -87,7 +87,7 @@ func (c *Client) QueryGroup(ctx context.Context, required []string, optional str
 
 func (c *Client) query(ctx context.Context, names []string, args string) (map[string]*queryAnswer, error) {
 	// A GraphQL string is written like a JSON string.
-	key, err := json.Marshal(c.key)
+	key, err := json.Marshal(c.Key())
 	if err != nil {
 		return nil, err
 	}

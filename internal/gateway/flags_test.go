@@ -94,11 +94,11 @@ func TestFlags(t *testing.T) {
 			t.Errorf("%s: the key is in the error: %v", c.name, err)
 		}
 		builtin := fleet.Target{Name: "core-1", Address: "https://192.0.2.1", APIKey: key, Save: true, Reread: 5 * time.Minute, Guard: 2,
-			StatePoll: 10 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000}
+			StatePoll: 10 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"}
 		switch c.name {
 		case "insecure":
 			want := []fleet.Target{builtin, {Name: "edge_2.x", Address: "http://192.0.2.2", APIKey: "k2", TLSInsecure: true, Save: true,
-				Reread: 5 * time.Minute, Guard: 2, StatePoll: 10 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000}}
+				Reread: 5 * time.Minute, Guard: 2, StatePoll: 10 * time.Second, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"}}
 			if !slices.Equal(o.targets.inForce, want) || o.places.Listen != kitaccess.DefaultListen {
 				t.Errorf("defaults: %+v %+v", o.targets.inForce, o.places)
 			}
@@ -146,8 +146,8 @@ func TestFlagsOfTarget(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []fleet.Target{
-		{Name: "core-1", Address: "https://192.0.2.1", APIKey: "k", Save: true, Reread: 2 * time.Minute, Guard: 0, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000},
-		{Name: "edge", Address: "https://192.0.2.2", APIKey: "k", Save: true, Reread: time.Minute, Guard: 2, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000},
+		{Name: "core-1", Address: "https://192.0.2.1", APIKey: "k", Save: true, Reread: 2 * time.Minute, Guard: 0, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"},
+		{Name: "edge", Address: "https://192.0.2.2", APIKey: "k", Save: true, Reread: time.Minute, Guard: 2, StateMaxRoutes: 10000, StateMaxBGPPrefixes: 10000, APIKeyID: "gnmi"},
 	}
 	if err != nil || !slices.Equal(o.targets.inForce, want) {
 		t.Errorf("targets = %+v %v, want %+v", o.targets.inForce, err, want)

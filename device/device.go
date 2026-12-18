@@ -39,7 +39,9 @@ type Options struct {
 	// Reread is how often the router is read again; 5 minutes when 0.
 	Reread time.Duration
 	// Retry is the delay before the first new attempt after a read that
-	// failed; it doubles up to 30 seconds. One second when 0.
+	// failed, doubling up to 30 seconds, and between the attempts to reach
+	// the router while it commits a change after its answer. One second
+	// when 0.
 	Retry time.Duration
 	// Guard is the commit-confirm window in minutes; 0 turns the guard off.
 	Guard int
@@ -55,6 +57,15 @@ type Options struct {
 	PendingUntil time.Time
 	// Now is the clock; time.Now when nil.
 	Now func() time.Time
+	// KeyID is the entry of "service https api keys id" whose key the
+	// client carries: a change of that key changes the client's once the
+	// change is sent. Empty for none.
+	KeyID string
+	// HoldKey, when set, is called before a change of the client's key is
+	// sent and waits for the turn to change it. save keeps the new key once
+	// the change holds; release ends the turn. An error carries a gRPC
+	// status.
+	HoldKey func(ctx context.Context) (save func(ctx context.Context, key string) error, release func(), err error)
 }
 
 type Device struct {

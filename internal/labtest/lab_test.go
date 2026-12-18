@@ -296,12 +296,15 @@ func TestLabGuardExpires(t *testing.T) {
 	}
 }
 
-// A change of the router's own API is refused.
-func TestLabOwnAPIRefused(t *testing.T) {
+// A change of the router's own API holds once its API answers again.
+func TestLabOwnAPIChange(t *testing.T) {
 	l := start(t)
-	err := l.update(t, "/vyos/service/https/api/rest/debug", `[null]`)
-	if status.Code(err) != codes.FailedPrecondition || l.routerDebug(t) {
-		t.Errorf("err = %v, on the router: %v", err, l.routerDebug(t))
+	if err := l.update(t, "/vyos/service/https/api/rest/debug", `[null]`); err != nil || !l.routerDebug(t) {
+		t.Fatalf("err = %v, on the router: %v", err, l.routerDebug(t))
+	}
+	l.delete(t, "/vyos/service/https/api/rest/debug")
+	if l.routerDebug(t) {
+		t.Error("the router still holds the change")
 	}
 }
 
