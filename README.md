@@ -6,9 +6,10 @@ Set as one commit through the VyOS HTTP API. Operational state is read through t
 
 A change of the router's HTTPS API (`service https`) goes through the gateway like any other: VyOS commits it
 after answering and restarts its API, and the gateway confirms it once the API answers again. Before changing the
-router's certificate, make sure the gateway trusts both the current and the new one (it checks the router's
-certificate against its host's CAs unless `tls-insecure` is set). Otherwise it cannot confirm the change, and the
-router reverts it.
+router's certificate, make sure the gateway trusts both the current and the new one. It uses the host's CAs by
+default, or the PEM trust bundle in `ca`. `cert-sha256` instead accepts only the pinned leaf certificate, so it
+cannot confirm a change to a different certificate. `tls-insecure` skips verification. If the gateway cannot
+confirm the change, the router reverts it.
 
 Changing the key the gateway signs in with (the entry of `service https api keys id` that `api-key-id` names,
 `gnmi` unless stated) changes the gateway's key in the same change: it confirms with the new key and then keeps it

@@ -183,6 +183,64 @@ func text(v any) string {
 	return string(raw)
 }
 
+func TestTrustValidation(t *testing.T) {
+	pin := `"cert-sha256":"` + strings.Repeat("a1", 32) + `"`
+	for _, tc := range []struct {
+		name, defaults, target, address, want string
+	}{
+		{"CA must be PEM", `"ca":"not a certificate"`, "", one, "ca takes"},
+		{"pin must be SHA-256 hex", `"cert-sha256":"abcd"`, "", one, "cert-sha256 takes"},
+		{"defaults conflict", pin + `,"tls-insecure":true`, "", one, "mutually exclusive"},
+		{"inherited conflict", pin, `,"tls-insecure":true`, one, "mutually exclusive"},
+		{"HTTP cannot use a pin", pin, "", two, "requires HTTPS"},
+		{"target clears inherited pin", pin, `,"cert-sha256":"","tls-insecure":true`, one, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			raw := `{"gateway":{"defaults":{` + tc.defaults + `},"target":[{"name":"a","address":"` + tc.address + `"` + tc.target + `}]}}`
+			doc, err := fleet.ParseFile([]byte(raw))
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = doc.Check()
+			if tc.want == "" && err != nil || tc.want != "" && (err == nil || !strings.Contains(err.Error(), tc.want)) {
+				t.Errorf("Check: %v, want %q", err, tc.want)
+			}
+		})
+	}
+}
+
+func TestMergeTrust(t *testing.T) {
+	pin := `"cert-sha256":"` + strings.Repeat("a1", 32) + `"`
+	other := `"cert-sha256":"` + strings.Repeat("b2", 32) + `"`
+	upper := `"cert-sha256":"` + strings.Repeat("A1", 32) + `"`
+	doc := func(t *testing.T, defaults string) fleet.Doc {
+		t.Helper()
+		raw := `{"gateway":{"defaults":{` + defaults + `},"target":[{"name":"a","address":"` + one + `"}]}}`
+		d, err := fleet.ParseFile([]byte(raw))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d.Redacted()
+	}
+	for _, tc := range []struct {
+		name, was, next string
+		keep            bool
+	}{
+		{"same pin in another case", pin, upper, true},
+		{"different inherited pin", pin, other, false},
+		{"pin removed", pin, "", false},
+		{"system trust replaced", "", pin, false},
+		{"verification enabled", `"tls-insecure":true`, pin, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, keys, err := fleet.Merge(doc(t, tc.was), fleet.Keys{"a": "key-a"}, doc(t, tc.next))
+			if tc.keep && (err != nil || keys["a"] != "key-a") || !tc.keep && err == nil {
+				t.Errorf("Merge: got key %t and error %v; want keep %t", keys["a"] != "", err, tc.keep)
+			}
+		})
+	}
+}
+
 // A key that reads as redacted stays where it was, as long as the router is
 // reached as before; a new one is taken; a target left without one has none.
 func TestMerge(t *testing.T) {

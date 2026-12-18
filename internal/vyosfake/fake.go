@@ -2,6 +2,7 @@
 package vyosfake
 
 import (
+	"crypto/x509"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -100,6 +101,9 @@ func New(t testing.TB, version, config string) *Router {
 
 // Client returns an HTTP client that trusts the router's certificate.
 func (r *Router) Client() *http.Client { return r.srv.Client() }
+
+// Certificate is the router's TLS leaf certificate.
+func (r *Router) Certificate() *x509.Certificate { return r.srv.Certificate() }
 
 // RefusingAddr returns a loopback address whose listener is closed: a dial
 // to it is refused.

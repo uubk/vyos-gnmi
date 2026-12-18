@@ -47,7 +47,7 @@ func TestFlags(t *testing.T) {
 		{"insecure", append([]string{"-insecure"}, router...), ""},
 		{"no places", []string{"-insecure"}, "no routers"},
 		{"no secrets", []string{"-insecure", "-settings", router[1]}, "no routers"},
-		{"missing targets file", []string{"-insecure", "-settings", t.TempDir(), "-secrets", t.TempDir()}, targetsKey},
+		{"missing targets file", []string{"-insecure", "-settings", t.TempDir(), "-secrets", t.TempDir()}, ""},
 		{"targets file cut short", append([]string{"-insecure"}, places("", one+`]}`, keys)...), "-settings"},
 		{"unknown field", append([]string{"-insecure"}, places("", `{"name":"core-1","address":"https://192.0.2.1","user":"x"}`, keys)...), "user"},
 		{"unknown member of the defaults", append([]string{"-insecure"}, places(`{"user":"x"}`, one, keys)...), "user"},

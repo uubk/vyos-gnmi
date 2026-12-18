@@ -212,7 +212,12 @@ func withRouter(t *testing.T, router *vyosfake.Router, shared targettest.Members
 // serves on.
 func serving(t *testing.T, router *vyosfake.Router, args []string, log io.Writer) string {
 	t.Helper()
-	args = append([]string{"-listen", "127.0.0.1:0"}, withRouter(t, router, targettest.Shared("guard", "0", "state-poll", "0"), args)...)
+	return serve(t, withRouter(t, router, targettest.Shared("guard", "0", "state-poll", "0"), args), log)
+}
+
+func serve(t *testing.T, args []string, log io.Writer) string {
+	t.Helper()
+	args = append([]string{"-listen", "127.0.0.1:0"}, args...)
 	ctx, cancel := context.WithCancel(context.Background())
 	addr := make(chan net.Addr, 1)
 	done := make(chan error, 1)

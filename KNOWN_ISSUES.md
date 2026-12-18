@@ -29,7 +29,8 @@ on 2026.11.26-0016-rolling.
   `-save`, `-tls-cert`, `-tls-key`, `-client-ca`, `-auth-file`, `-gnsi-dir`,
   `-gnoi` and `-gnsi` are removed. gNMI, gNOI and gNSI are always served;
   target settings are in `gateway.json` and access is configured by the kit
-  flags.
+  flags. With no `gateway.json` the gateway starts without routers; the
+  first Set on `""` writes the file.
 - A Set on the target `""` adds, changes or removes routers and
   rewrites `gateway.json`, the JSON of `vyos-gnmi-gateway` without the
   API keys, indented in the model's order: the file's own layout is lost,
@@ -51,7 +52,13 @@ on 2026.11.26-0016-rolling.
   without a key or moves one to another address without a new key. Reads
   show every key as `redacted`; a Set that sends `redacted` keeps the stored
   key of a router left at its address, with its certificate checked no
-  less. The key of a router removed leaves the secrets.
+  less. For a verified router, changing its effective CA bundle or pin,
+  switching verification modes, or disabling verification requires the
+  key again. The key of a router removed leaves the secrets.
+- For HTTPS, `ca` replaces the host's CAs and still checks the hostname.
+  `cert-sha256` checks only the exact leaf certificate. A target cannot
+  use both, or combine either with `tls-insecure: true`. An empty `ca` or
+  `cert-sha256` on a target clears that inherited value.
 - A Set on the gateway's own model needs the role admin; under an Authz
   policy, the policy alone decides it. Its statuses are read from the
   routers' devices every second, so ON_CHANGE reports a change up to a
@@ -81,8 +88,10 @@ on 2026.11.26-0016-rolling.
   to hold once a confirm stops the commit-confirm timer, and without guard
   once it can read the router, retrying within the change timeout. It
   reaches the router only as the change leaves it: before a change of the
-  router's certificate, the gateway's host has to trust the current and
-  the new one; a change of the listen address cuts it off.
+  router's certificate, the gateway's trust settings have to accept both
+  the current and the new one. A leaf pin cannot accept both, so a pinned
+  router cannot confirm a change to a different certificate. A change of
+  the listen address cuts the gateway off.
 - A change of the key of the router's API key entry that `api-key-id`
   names (`gnmi` unless stated) changes the gateway's key with it: the
   gateway confirms with the new key and writes it to its secrets once the

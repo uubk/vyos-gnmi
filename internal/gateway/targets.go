@@ -3,7 +3,9 @@ package gateway
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io/fs"
 	"net/url"
 	"slices"
 	"time"
@@ -39,6 +41,9 @@ type targetSet struct {
 func readTargets(ctx context.Context, at kitaccess.Places) (targetSet, error) {
 	var t targetSet
 	raw, err := at.Settings.Load(ctx, targetsKey)
+	if errors.Is(err, fs.ErrNotExist) {
+		return t, nil
+	}
 	if err != nil {
 		return t, fmt.Errorf("-%s: %w", kitaccess.FlagSettings, err)
 	}
