@@ -122,7 +122,7 @@ type Entry struct {
 // with those it states of itself.
 type Doc struct {
 	Defaults *Members `json:"defaults,omitempty"`
-	Targets  []Entry  `json:"target"`
+	Targets  []Entry  `json:"target,omitempty"`
 }
 
 // Keys are the API keys the secrets hold, by the name of the target each is

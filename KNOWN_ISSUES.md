@@ -39,9 +39,8 @@ on 2026.11.26-0016-rolling.
   gives up before its turn is not made, one in its turn is.
 - A changed router is started again: its calls in progress drain, and
   its subscriptions end with Unavailable, as do those of a removed one.
-  A Set may not remove the last router, so that a Delete of `/` without
-  a target leaves the routers alone; the last one is removed from the
-  file, with a restart.
+  A Delete of `/` without a target, as a client of a single router sends
+  it, reaches the gateway and removes every router.
 - What a router runs with (`reread`, `save`, `guard`, `allow-reboot`,
   `state-poll` and the two state caps) is stated in `gateway.json`: by
   the router's entry, else by the `defaults`. A Set of either starts again
