@@ -1,5 +1,22 @@
 # Changelog
 
+## [2.0.0](https://github.com/uubk/vyos-gnmi/compare/v1.1.0...v2.0.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* always serve gateway gRPC over TLS
+
+### Features
+
+* Allow HTTPs config changes through the API ([7b166df](https://github.com/uubk/vyos-gnmi/commit/7b166df4ce2bcd9fdeffc3216ed453bf472750ce))
+* always serve gateway gRPC over TLS ([35e9798](https://github.com/uubk/vyos-gnmi/commit/35e9798dabfca3d979c4809d1694b6f365c5e666))
+* Apply changes of service https through the gateway ([6ef3870](https://github.com/uubk/vyos-gnmi/commit/6ef3870e528f04663c3e6c4a0a41d1f34ae77370))
+* bootstrap gateway targets with gNMI ([9ea3955](https://github.com/uubk/vyos-gnmi/commit/9ea395586e5e1e56f8c00b6acf8b496e98f56bdc))
+* Change the gateway's API key along with the router's ([ae6b266](https://github.com/uubk/vyos-gnmi/commit/ae6b266de2aec5ec469667132ffa4f5de288d3a6))
+* let a Set of the gateway remove its last router ([987195a](https://github.com/uubk/vyos-gnmi/commit/987195a36de3bf2e7895e27b37c78011591dda5c))
+* Support runs with no target ([9638c1a](https://github.com/uubk/vyos-gnmi/commit/9638c1a70d12b49c418774cfa4d5579e02ae3bc8))
+
 ## [1.1.0](https://github.com/uubk/vyos-gnmi/compare/v1.0.0...v1.1.0) (2026-12-12)
 
 
