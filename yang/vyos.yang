@@ -26001,6 +26001,7 @@ module vyos {
             type uint32 { range "1..65535"; }
           }
           leaf preshared-key {
+            vyos:secret;
             description "Base64 encoded preshared key";
             type string;
           }

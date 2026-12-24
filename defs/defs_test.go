@@ -157,6 +157,8 @@ func TestSecrets(t *testing.T) {
 	}{
 		{"system login user authentication encrypted-password", true},
 		{"interfaces wireguard private-key", true},
+		{"interfaces wireguard peer preshared-key", true},
+		{"interfaces wireguard peer public-key", false},
 		{"pki key-pair private key", true},
 		{"service https api keys id key", true},
 		{"system login radius server key", true},

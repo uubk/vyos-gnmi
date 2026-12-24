@@ -46883,7 +46883,8 @@
           "type": {
            "base": "string"
           },
-          "help": "Base64 encoded preshared key"
+          "help": "Base64 encoded preshared key",
+          "secret": true
          },
          {
           "name": "public-key",
