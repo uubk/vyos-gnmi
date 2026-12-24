@@ -17,7 +17,7 @@ import (
 )
 
 // allModels are the models the gateway serves, in its order.
-const allModels = "vyos vyos-interfaces-oper vyos-neighbors-oper vyos-lldp-oper vyos-routes-oper vyos-bgp-oper vyos-system-oper vyos-ipsec-oper vyos-dhcp-oper vyos-bgp-table-oper vyos-gnmi-gateway vyos-gnmi-gateway-oper"
+const allModels = "vyos vyos-interfaces-oper vyos-neighbors-oper vyos-lldp-oper vyos-routes-oper vyos-bgp-oper vyos-system-oper vyos-ipsec-oper vyos-dhcp-oper vyos-bgp-table-oper vyos-wireguard-oper vyos-gnmi-gateway vyos-gnmi-gateway-oper"
 
 // The queries of IPsec and DHCP that the tests count.
 const (
@@ -221,6 +221,29 @@ func TestDHCPStateLeasesFail(t *testing.T) {
 	log := g.log.String()
 	if n := strings.Count(log, "the router fails to list the DHCP leases of family inet"); n != 1 {
 		t.Errorf("%d records of the leases left out:\n%s", n, log)
+	}
+	g.noComplaint()
+}
+
+// The peers are read from the text of the router's command, and served
+// without a change of the router.
+func TestWireGuardState(t *testing.T) {
+	g, router := servicesGateway(t)
+	const peer = "/wireguard-oper/interface[name=wg0]/peer[name=laptop]"
+	g.awaitAll(map[string]string{
+		peer + "/public-key":       `"AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI="`,
+		peer + "/endpoint-address": `"198.51.100.7"`,
+		peer + "/endpoint-port":    `40123`,
+		peer + "/rx-bytes":         `3145728`,
+		peer + "/tx-bytes":         `532`,
+		peer + "/allowed-ips":      `["10.0.0.2/32","fd00::2/128"]`,
+	})
+	handshake, err := strconv.ParseInt(g.get(peer+"/latest-handshake", gpb.GetRequest_STATE), 10, 64)
+	if want := time.Now().Unix() - 65; err != nil || handshake < want-2 || handshake > want+1 {
+		t.Errorf("latest-handshake = %d (%v), want about %d", handshake, err, want)
+	}
+	if router.Configures() != 0 {
+		t.Errorf("%d changes asked of the router", router.Configures())
 	}
 	g.noComplaint()
 }

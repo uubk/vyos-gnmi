@@ -69,7 +69,7 @@ func (o Options) now() time.Time {
 
 // Areas returns the areas, in the order their models are served.
 func Areas(o Options) []Area {
-	return []Area{interfaces(), neighbors(), lldp(), routes(o), bgp(), system(o), ipsec(o), dhcp(o), bgpTable(o)}
+	return []Area{interfaces(), neighbors(), lldp(), routes(o), bgp(), system(o), ipsec(o), dhcp(o), bgpTable(o), wireguard(o)}
 }
 
 // families are the address families as the router's queries name them.

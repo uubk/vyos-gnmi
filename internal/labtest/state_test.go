@@ -70,7 +70,7 @@ func TestLabInterfaces(t *testing.T) {
 	for _, m := range caps.SupportedModels {
 		models = append(models, m.Name)
 	}
-	if got, want := strings.Join(models, " "), "vyos vyos-interfaces-oper vyos-neighbors-oper vyos-lldp-oper vyos-routes-oper vyos-bgp-oper vyos-system-oper vyos-ipsec-oper vyos-dhcp-oper vyos-bgp-table-oper vyos-gnmi-gateway vyos-gnmi-gateway-oper"; got != want {
+	if got, want := strings.Join(models, " "), "vyos vyos-interfaces-oper vyos-neighbors-oper vyos-lldp-oper vyos-routes-oper vyos-bgp-oper vyos-system-oper vyos-ipsec-oper vyos-dhcp-oper vyos-bgp-table-oper vyos-wireguard-oper vyos-gnmi-gateway vyos-gnmi-gateway-oper"; got != want {
 		t.Errorf("models: %s, want %s", got, want)
 	}
 	for _, name := range []string{"eth0", "eth1"} {

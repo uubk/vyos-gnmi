@@ -98,6 +98,9 @@ func TestServes(t *testing.T) {
 // summaryInterfacesQuery is the query of the interfaces that the tests count.
 const summaryInterfacesQuery = "ShowSummaryInterfaces"
 
+// wireguardArgs asks the interface summary for the WireGuard interfaces.
+const wireguardArgs = `intf_type: "wireguard"`
+
 const routerConfig = `{"system":{"host-name":"r1","config-management":{"commit-confirm":{"action":"reload"}}}}`
 
 // setState makes the fake router answer the queries of every state area.
@@ -129,6 +132,8 @@ func setState(router *vyosfake.Router) {
 	router.SetQuery("ShowServerLeasesDhcp", "family: inet6, state: all, origin: local", statetest.DHCPLeases6)
 	router.SetQuery("ShowServerStaticMappingsDhcp", "family: inet6", statetest.DHCPStatic6)
 	router.SetQuery("ShowNeighbor", "family: inet, state: reachable", `[{"dst":"192.0.2.2","dev":"eth0","lladdr":"00:00:5e:00:53:02","state":["REACHABLE"]}]`)
+	router.SetQuery(summaryInterfacesQuery, wireguardArgs, statetest.WireGuardInterfaces)
+	router.SetShow("interfaces wireguard wg0 summary", statetest.WireGuardSummary)
 }
 
 // gateway is a gateway that runs against a fake router until the test ends.
