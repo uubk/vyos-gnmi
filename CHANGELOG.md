@@ -1,5 +1,18 @@
 # Changelog
 
+## [2.1.0](https://github.com/uubk/vyos-gnmi/compare/v2.0.1...v2.1.0) (2026-12-24)
+
+
+### Features
+
+* **state:** serve the peers of WireGuard interfaces ([66f0d0b](https://github.com/uubk/vyos-gnmi/commit/66f0d0bc29ffa1839ee08988e91b592942a9ee35))
+* **state:** serve the peers of WireGuard interfaces ([7c46f6b](https://github.com/uubk/vyos-gnmi/commit/7c46f6b45189ce8a86aa00ba8dc0c04235b30750))
+
+
+### Bug Fixes
+
+* **schema:** keep WireGuard's preshared-key secret ([be3661d](https://github.com/uubk/vyos-gnmi/commit/be3661d9e319ae64056868605e91cf7034890365))
+
 ## [2.0.1](https://github.com/uubk/vyos-gnmi/compare/v2.0.0...v2.0.1) (2026-12-18)
 
 
