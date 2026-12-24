@@ -7,7 +7,7 @@ VYOS_1X_COMMIT := f0610eafbe113c65256693bb5e08e171756c49ea
 VYOS_1X := .cache/vyos-1x
 # The modules of operational state, one per area of the state package.
 STATE_MODULES := vyos-interfaces-oper vyos-neighbors-oper vyos-lldp-oper vyos-routes-oper vyos-bgp-oper \
-	vyos-system-oper vyos-ipsec-oper vyos-dhcp-oper vyos-bgp-table-oper
+	vyos-system-oper vyos-ipsec-oper vyos-dhcp-oper vyos-bgp-table-oper vyos-wireguard-oper
 # The modules of the gateway's own model, from the fleet package.
 FLEET_MODULES := vyos-gnmi-gateway vyos-gnmi-gateway-oper
 

@@ -40,11 +40,12 @@ const validatorNumeric = "numeric"
 
 // The definitions mark no secrets, so leaves are secret by name: those of
 // vyos-1x's python/vyos/utils/strip_config.py at VYOS_1X_COMMIT and the
-// others of the same kind. Certificates and public keys are not secret.
+// others of the same kind, such as WireGuard's preshared-key, which it
+// misses. Certificates and public keys are not secret.
 var (
 	secretNames = map[string]bool{
 		"password": true, "plaintext-password": true, "encrypted-password": true, "passphrase": true,
-		"private-key": true, "shared-secret": true, "shared-secret-key": true, "pre-shared-secret": true,
+		"private-key": true, "preshared-key": true, "shared-secret": true, "shared-secret-key": true, "pre-shared-secret": true,
 		"secret": true, "client-secret": true, "token": true, "ipv6-peer-interface-id-secret": true,
 	}
 	// secretKeyParents are the parents whose leaf "key" is secret; elsewhere

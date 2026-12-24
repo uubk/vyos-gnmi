@@ -1,0 +1,68 @@
+module vyos-wireguard-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:vyos-wireguard-oper";
+  prefix wireguard-oper;
+
+  import ietf-yang-types { prefix yang; }
+
+  description "WireGuard interfaces of a VyOS router and their peers, as it reports them.";
+
+  revision 2026-11-28;
+  extension secret { description "A sensitive value."; }
+
+  container wireguard-oper {
+    config false;
+    list interface {
+      key "name";
+      description "WireGuard interfaces";
+      leaf name {
+        type string;
+      }
+      leaf peers-omitted {
+        description "Set when the router does not list the interface's peers in the form read; the peer list is then absent";
+        type boolean;
+      }
+      leaf public-key {
+        type string;
+      }
+      leaf listen-port {
+        type uint32;
+      }
+      list peer {
+        key "name";
+        description "Peers by their name in the configuration, those the interface has in the kernel";
+        leaf name {
+          type string;
+        }
+        leaf public-key {
+          type string;
+        }
+        leaf latest-handshake {
+          description "The latest handshake, absent before the first, in seconds since the epoch, by the gateway's clock";
+          type uint64;
+        }
+        leaf endpoint-address {
+          type string;
+        }
+        leaf endpoint-port {
+          type uint32;
+        }
+        leaf-list allowed-ips {
+          type string;
+        }
+        leaf rx-bytes {
+          description "Bytes received from the peer, rounded down to a whole KiB, MiB, GiB, TiB or PiB as the router prints them; exact below 1 KiB";
+          type yang:counter64;
+        }
+        leaf tx-bytes {
+          description "Bytes sent to the peer, rounded down as rx-bytes";
+          type yang:counter64;
+        }
+        leaf persistent-keepalive {
+          description "Interval of keepalives, in seconds; absent when off";
+          type uint32;
+        }
+      }
+    }
+  }
+}

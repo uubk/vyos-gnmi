@@ -294,8 +294,8 @@ on 2026.11.26-0016-rolling.
 - GraphQL covers the standardized op-mode scripts only, and has to be
   enabled on the router (`set service https api graphql`).
 - VyOS has no read-only API key: the state side holds the key that can
-  change the router, and sends query operations and one show command
-  only.
+  change the router, and sends query operations and the show commands
+  of DHCP and WireGuard only.
 - An LLDP neighbour is named by its system name. Two with the same name
   on one interface are `name` and `name-2` in the router's order, which
   may swap between polls. lldpd announces the host name it read when it
@@ -375,12 +375,12 @@ on 2026.11.26-0016-rolling.
   `timedelta` into `remaining`, which the API cannot write as JSON). The
   leases of that family are then read from the text table of the op-mode
   command `show dhcp server leases` (`show dhcpv6 server leases`) through
-  the REST endpoint `/show`: `state/dhcp_show.go`, the one place the state
-  side asks anything but a GraphQL query. The query is asked first at
+  the REST endpoint `/show`: `state/dhcp_show.go`, one of the two places
+  the state side asks anything but a GraphQL query. The query is asked first at
   every poll, so a router that answers it is never asked for the text.
-  When the pinned build answers the query with a lease, delete that file,
-  `Querier.Show`, `vyosapi.Client.Show` and the fake's `/show`; the lab
-  test of the leases must still pass.
+  When the pinned build answers the query with a lease, delete that file;
+  `Querier.Show` stays for WireGuard. The lab test of the leases must
+  still pass.
 - What the text costs: a lease has no `domain`. The table's times are in
   the router's time zone, which it does not name, so `end` is the
   gateway's clock plus the remaining time (held from poll to poll like
@@ -428,20 +428,52 @@ on 2026.11.26-0016-rolling.
 - A remote-access session with EAP was not seen on a router (VyOS alone
   has no EAP client): `remote-eap-id` is tested with a made-up SA. A
   session with a certificate and a virtual address was.
-- No state is served for VRFs, bridges, bonding, OpenVPN and WireGuard.
+- No state is served for VRFs, bridges, bonding and OpenVPN.
   What stands in the way, read in the op-mode sources and not tried with
   such a configuration: `ShowRoute` builds its command from `table` where
   it means `vrf`, so a VRF's routes are not listed by name (a VRF that
   does not exist answers `[]`); the BGP summary and neighbours take no
   VRF; `ShowVrf` has no table number; the bonding queries cover 802.3ad
   bonds only; OpenVPN reports clients in server mode only, and counters
-  as rounded text; WireGuard has no query.
+  as rounded text.
+- VyOS 2026.11.26-0016-rolling has no query for WireGuard peers
+  (`interfaces_wireguard.py` is no standardized op-mode script). The
+  interfaces come from `ShowSummaryInterfaces` with `intf_type:
+  "wireguard"`, their peers from the text of `show interfaces wireguard
+  <name> summary` through `/show` (`state/wireguard.go`), one command per
+  interface every third interval. A text of another form, or a command
+  the router refuses, gives `peers-omitted` and one line in the log.
+- What the text costs: `rx-bytes` and `tx-bytes` are rounded down to a
+  whole KiB, MiB, GiB, TiB or PiB, as hurry.filesize prints them, and
+  exact below 1 KiB. `latest-handshake` is the gateway's clock minus an
+  age in whole seconds. Only peers of the configuration that the kernel
+  has are listed, by their name in the configuration: a disabled peer is
+  absent. The router's `status` (a handshake within five minutes) is not
+  served.
+- The WireGuard state is tested with summaries made up from the sources
+  only; `TestLabWireGuard` reads it from a router and has not run.
+- A WireGuard interface with a private key and peers has not been
+  written to a router through the gateway: `TestLabWireGuard`, which
+  needs both lab routers, does that with 200 peers and has not run. Open
+  until it has: whether a commit that adds or removes one peer cuts the
+  sessions of the others, and how long that Set takes. Read in vyos-1x at
+  `VYOS_1X_COMMIT` and not measured: such a commit applies every peer
+  again with one `wg set` and removes only the peers gone from the
+  configuration, and it resets the endpoint of every peer with `address`
+  and `port` to the configured one, a roamed endpoint too.
+- `private-key` and `preshared-key` of WireGuard are secret and never
+  served. A replace of an interface or a peer without them removes them:
+  the router refuses an interface without a private key, a peer without
+  its preshared key loses it.
 
 ## Schema
 
 - When VyOS defines a node more than once, the first definition's
   constraints decide the type. If a later one widens them, the type is
   narrower than the router's and such a value is left out as unknown.
+- Leaves are secret by name. OSPF's `md5-key` and the firewall's
+  `maxmind-license-key` are secrets the name does not tell, and are
+  served.
 - What the router's `numeric` and address validators take beyond plain
   decimals and the forms of `net/netip` is not known; such values are left
   out as unknown.

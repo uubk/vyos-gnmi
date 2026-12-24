@@ -2,7 +2,10 @@
 """Captures the operational state of a VyOS router through its GraphQL API.
 
 Sends read-only "Show…" queries only, one request per query, and writes each
-answer to <out>/<name>.json together with how long it took. The answers
+answer to <out>/<name>.json together with how long it took. The peers of
+each WireGuard interface, which no query answers, are the text of the
+op-mode command "show interfaces wireguard <name> summary" through /show,
+written to <out>/wireguard-<name>-show.json. The answers
 hold addresses, MACs and neighbours of the network: look before sharing.
 
 The router needs "set service https api graphql" and an API key.
@@ -15,6 +18,8 @@ import os
 import ssl
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 
 # name of the output file, GraphQL query, arguments beside the key.
@@ -47,6 +52,7 @@ QUERIES = [
     ("bridge-vlan", "ShowVlanBridge", ""),
     ("bonding-lacp-neighbors", "ShowLacpNeighborsBonding", ""),
     ("vrf", "ShowVrf", ""),
+    ("wireguard-interfaces", "ShowSummaryInterfaces", 'intf_type: "wireguard"'),
     # Never ShowPskIpsec: its answer holds the pre-shared keys.
     ("ipsec-connections", "ShowConnectionsIpsec", ""),
     ("ipsec-sas", "ShowSaIpsec", ""),
@@ -78,6 +84,19 @@ def ask(url, context, key, query, arguments):
     started = time.monotonic()
     with urllib.request.urlopen(request, context=context, timeout=120) as response:
         body = response.read()
+    return json.loads(body), time.monotonic() - started, len(body)
+
+
+def show(url, context, key, path):
+    """Runs the op-mode command "show" with the words of path."""
+    data = urllib.parse.urlencode({"data": json.dumps({"op": "show", "path": path}), "key": key}).encode()
+    request = urllib.request.Request(url.rstrip("/") + "/show", data=data)
+    started = time.monotonic()
+    try:
+        with urllib.request.urlopen(request, context=context, timeout=120) as response:
+            body = response.read()
+    except urllib.error.HTTPError as err:
+        body = err.read()
     return json.loads(body), time.monotonic() - started, len(body)
 
 
@@ -117,6 +136,27 @@ def main():
         status = "ok" if ok else f"refused: {json.dumps(errors)[:120]}"
         print(f"{name:26} {seconds * 1000:7.0f} ms {size:9d} bytes  {status}")
         timings.append({"name": name, "query": query, "arguments": arguments, "ms": round(seconds * 1000), "bytes": size, "ok": ok})
+    if "wireguard".startswith(args.only) or args.only.startswith("wireguard"):
+        try:
+            with open(os.path.join(args.out, "wireguard-interfaces.json")) as f:
+                listed = json.load(f)["data"]["ShowSummaryInterfaces"]["data"]["result"] or []
+        except (OSError, KeyError, TypeError, ValueError):
+            listed = []
+        for interface in listed:
+            name = f"wireguard-{interface['ifname']}-show"
+            path = ["interfaces", "wireguard", interface["ifname"], "summary"]
+            try:
+                answer, seconds, size = show(args.url, context, key, path)
+            except Exception as err:  # noqa: BLE001 - every failure is reported the same way
+                print(f"{name:26} failed: {str(err).replace(key, '<key>')}")
+                timings.append({"name": name, "show": path, "error": str(err).replace(key, "<key>")})
+                continue
+            with open(os.path.join(args.out, name + ".json"), "w") as f:
+                json.dump(answer, f, indent=1)
+                f.write("\n")
+            ok = bool(answer.get("success"))
+            print(f"{name:26} {seconds * 1000:7.0f} ms {size:9d} bytes  {'ok' if ok else 'refused'}")
+            timings.append({"name": name, "show": path, "ms": round(seconds * 1000), "bytes": size, "ok": ok})
     with open(os.path.join(args.out, "timings.json"), "w") as f:
         json.dump(timings, f, indent=1)
         f.write("\n")

@@ -109,3 +109,41 @@ const (
 		"2001:db8::100      -                  active   2026-11-28 16:00:00   2026-11-28 18:00:00  1:30:00      LAN6    -           IA_NA   00:04:00:00:00:00:00:00:40:00:80:00:00:00:00:00:00:02\n" +
 		"2001:db8:100::/56  00:00:5e:00:53:11  active   2026-11-28 16:00:00   2026-11-28 18:00:00  1:30:00      LAN6    cpe         IA_PD   00:03:00:01:00:00:5e:00:53:11\n"
 )
+
+// WireGuard as ShowSummaryInterfaces with intf_type "wireguard" answers,
+// and the summary of wg0 as "show interfaces wireguard wg0 summary"
+// prints it, made up from interfaces_wireguard.py and hurry.filesize: a
+// peer with traffic both ways and a keepalive, one over IPv6 whose
+// handshake is a day old, and one that never had a handshake.
+const (
+	WireGuardInterfaces = `[{"ifname":"wg0","oper_state":"unknown","admin_state":"up","addr":["10.0.0.1/24"],"description":"NAC","mtu":1420,"mac":"n/a","vrf":"default"}]`
+	WireGuardKey        = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+	WireGuardSummary    = "interface: wg0\n" +
+		"  description: NAC\n" +
+		"  address: 10.0.0.1/24\n" +
+		"  public key: " + WireGuardKey + "\n" +
+		"  private key: (hidden)\n" +
+		"  listening port: 51820\n" +
+		"\n" +
+		"  peer: laptop\n" +
+		"    public key: AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=\n" +
+		"    latest handshake: 0:01:05\n" +
+		"    status: active\n" +
+		"    endpoint: 198.51.100.7:40123\n" +
+		"    allowed ips: 10.0.0.2/32, fd00::2/128\n" +
+		"    transfer: 3 MB received, 532 bytes sent\n" +
+		"    persistent keepalive: every 25 seconds\n" +
+		"\n" +
+		"  peer: phone\n" +
+		"    public key: AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=\n" +
+		"    latest handshake: 1 day, 2:00:00\n" +
+		"    status: inactive\n" +
+		"    endpoint: [2001:db8::7]:51820\n" +
+		"    allowed ips: 10.0.0.3/32\n" +
+		"    transfer: 1 KB received, 1 byte sent\n" +
+		"\n" +
+		"  peer: tablet\n" +
+		"    public key: BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=\n" +
+		"    allowed ips: 10.0.0.4/32\n" +
+		"\n\n"
+)

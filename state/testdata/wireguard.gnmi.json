@@ -1,0 +1,48 @@
+{
+ "wireguard-oper": {
+  "interface": [
+   {
+    "name": "wg0",
+    "public-key": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=",
+    "listen-port": 51820,
+    "peer": [
+     {
+      "name": "laptop",
+      "public-key": "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI=",
+      "latest-handshake": 1795899935,
+      "endpoint-address": "198.51.100.7",
+      "endpoint-port": 40123,
+      "allowed-ips": [
+       "10.0.0.2/32",
+       "fd00::2/128"
+      ],
+      "rx-bytes": 3145728,
+      "tx-bytes": 532,
+      "persistent-keepalive": 25
+     },
+     {
+      "name": "phone",
+      "public-key": "AwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwM=",
+      "latest-handshake": 1795806400,
+      "endpoint-address": "2001:db8::7",
+      "endpoint-port": 51820,
+      "allowed-ips": [
+       "10.0.0.3/32"
+      ],
+      "rx-bytes": 1024,
+      "tx-bytes": 1
+     },
+     {
+      "name": "tablet",
+      "public-key": "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=",
+      "allowed-ips": [
+       "10.0.0.4/32"
+      ],
+      "rx-bytes": 0,
+      "tx-bytes": 0
+     }
+    ]
+   }
+  ]
+ }
+}
